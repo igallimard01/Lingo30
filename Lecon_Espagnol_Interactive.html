@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Espagnol Interactif (A1/A2)</title>
+<style>
+  :root {
+    --rojo: #aa151b;       /* rouge drapeau espagnol */
+    --rojo-clair: #d24349;
+    --rojo-pale: #fdecec;
+    --oro: #f1bf00;         /* jaune drapeau */
+    --oro-fonce: #b8870a;
+    --azul: #1a3a7a;        /* bleu marine pour contraste */
+    --azul-pale: #e6ecf6;
+    --creme: #fff8e7;
+    --texte: #1a2332;
+    --gris: #6b7280;
+    --gris-clair: #e5e7eb;
+    --succes: #10b981;
+    --erreur: #ef4444;
+    --warn: #f59e0b;
+    --ombre: 0 4px 12px rgba(170,21,27,.08);
+    --ombre-fort: 0 8px 28px rgba(170,21,27,.18);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", sans-serif;
+    background: linear-gradient(135deg, var(--creme) 0%, #fff 50%, var(--rojo-pale) 100%);
+    min-height: 100vh; color: var(--texte); line-height: 1.6; padding: 20px;
+  }
+  .app { max-width: 920px; margin: 0 auto; }
+
+  header {
+    background: linear-gradient(135deg, var(--rojo) 0%, var(--rojo-clair) 100%);
+    color: white; border-radius: 20px; padding: 26px 32px; margin-bottom: 20px;
+    box-shadow: var(--ombre-fort); position: relative; overflow: hidden;
+  }
+  header::before {
+    content: ""; position: absolute; inset: 0;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(255,255,255,.08) 0, transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(255,255,255,.06) 0, transparent 40%);
+    pointer-events: none;
+  }
+  header .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; position: relative; flex-wrap: wrap; }
+  header h1 { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+  header .sub { opacity: .92; font-size: 13px; }
+  .theme-badge {
+    background: rgba(255,255,255,.18);
+    border: 1.5px solid rgba(255,255,255,.35);
+    border-radius: 20px; padding: 7px 14px;
+    color: white; font-size: 13px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 8px;
+    position: relative; white-space: nowrap;
+  }
+  .theme-badge .em { font-size: 16px; }
+
+  .header-controls { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; position: relative; }
+  .voice-control { display: flex; gap: 6px; align-items: center; }
+  .voice-control label {
+    font-size: 10px; color: rgba(255,255,255,.85); font-weight: 700;
+    text-transform: uppercase; letter-spacing: .6px;
+  }
+  .voice-picker {
+    background: rgba(255,255,255,.15);
+    border: 1.5px solid rgba(255,255,255,.3);
+    border-radius: 14px;
+    padding: 5px 10px;
+    color: white; font-size: 12px; font-family: inherit;
+    cursor: pointer; max-width: 220px;
+  }
+  .voice-picker option { color: var(--texte); background: white; }
+  .voice-picker:disabled { opacity: .5; cursor: not-allowed; }
+  .voice-test-btn {
+    background: rgba(255,255,255,.2);
+    border: 1.5px solid rgba(255,255,255,.3);
+    color: white; border-radius: 50%;
+    width: 26px; height: 26px; cursor: pointer;
+    font-size: 10px; font-family: inherit;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0; transition: all .2s;
+  }
+  .voice-test-btn:hover { background: rgba(255,255,255,.3); transform: scale(1.08); }
+
+  .local-theme-picker {
+    display: flex; gap: 6px; flex-wrap: wrap;
+    background: var(--rojo-pale);
+    padding: 6px 8px; border-radius: 12px;
+    margin: 6px 0 16px; align-items: center;
+    border: 1px dashed var(--rojo-clair);
+  }
+  .local-theme-picker .label {
+    font-size: 12px; color: var(--gris); padding: 0 4px 0 6px;
+    font-weight: 600; text-transform: uppercase; letter-spacing: .5px;
+  }
+  .local-theme-btn {
+    background: white; border: 1.5px solid transparent;
+    border-radius: 8px; padding: 7px 11px;
+    font-size: 13px; font-weight: 600; font-family: inherit;
+    cursor: pointer; color: var(--rojo); transition: all .2s;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .local-theme-btn:hover { border-color: var(--rojo-clair); transform: translateY(-1px); }
+  .local-theme-btn.active {
+    background: var(--rojo); color: white; border-color: var(--rojo);
+    box-shadow: 0 2px 6px rgba(170,21,27,.25);
+  }
+  .local-theme-btn.active:hover { transform: none; }
+
+  .progress-bar { margin-top: 14px; background: rgba(255,255,255,.2); border-radius: 10px; height: 7px; overflow: hidden; position: relative; }
+  .progress-fill { background: linear-gradient(90deg, var(--oro) 0%, #ffd95a 100%); height: 100%; border-radius: 10px; transition: width .4s ease; width: 0%; }
+  .progress-text { font-size: 12px; opacity: .85; margin-top: 6px; position: relative; }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; background: white; border-radius: 14px; padding: 8px; margin-bottom: 16px; box-shadow: var(--ombre); overflow-x: auto; }
+  .tab { flex: 1; min-width: 100px; padding: 11px 12px; border: none; background: transparent; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--gris); cursor: pointer; transition: all .2s; white-space: nowrap; font-family: inherit; }
+  .tab:hover { background: var(--rojo-pale); color: var(--rojo); }
+  .tab.active { background: var(--rojo); color: white; box-shadow: 0 2px 8px rgba(170,21,27,.3); }
+  .tab .tab-num { display: inline-block; width: 22px; height: 22px; line-height: 22px; border-radius: 50%; background: rgba(0,0,0,.08); text-align: center; font-size: 11px; margin-right: 4px; }
+  .tab.active .tab-num { background: rgba(255,255,255,.25); }
+  .tab.done .tab-num { background: var(--succes); color: white; }
+
+  .browser-notes { margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .notice { border-radius: 10px; padding: 10px 14px; font-size: 13px; display: flex; align-items: center; gap: 10px; }
+  .notice.warn  { background: #fef3c7; color: #78350f; border-left: 3px solid var(--warn); }
+  .notice.info  { background: var(--rojo-pale); color: #7f1d1d; border-left: 3px solid var(--rojo); }
+  .notice.hidden { display: none; }
+
+  .card { background: white; border-radius: 18px; padding: 30px; box-shadow: var(--ombre); display: none; }
+  .card.active { display: block; animation: fade .35s; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .card h2 { color: var(--rojo); font-size: 22px; margin-bottom: 4px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .card .duration { font-size: 12px; color: var(--gris); background: var(--rojo-pale); padding: 3px 10px; border-radius: 12px; font-weight: 600; }
+  .card h3 { color: var(--texte); font-size: 16px; margin: 20px 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--rojo-pale); }
+  .card p { margin-bottom: 10px; color: #374151; }
+  .card .intro { background: var(--rojo-pale); padding: 12px 16px; border-radius: 10px; border-left: 4px solid var(--rojo); margin: 14px 0 18px; font-size: 14px; }
+  .card .tip { background: #fffaeb; padding: 11px 16px; border-radius: 10px; border-left: 4px solid var(--oro); margin: 12px 0; font-size: 13.5px; }
+
+  .phrase-grid { display: grid; gap: 8px; margin: 12px 0; }
+  .phrase { display: grid; grid-template-columns: 1fr auto auto 1fr; gap: 10px; align-items: center; padding: 12px 14px; background: #fafbfc; border: 1px solid var(--gris-clair); border-radius: 12px; transition: all .2s; }
+  .phrase:hover { background: white; border-color: var(--rojo-clair); box-shadow: var(--ombre); }
+  .phrase .es { font-weight: 600; color: var(--rojo); font-size: 15px; }
+  .phrase .fr { color: var(--gris); font-size: 13px; text-align: right; }
+  .phrase .context { color: var(--gris); font-size: 12px; font-style: italic; text-align: right; }
+  .phrase .transcript { grid-column: 1 / -1; background: white; padding: 8px 12px; border-radius: 8px; border-left: 3px solid var(--gris-clair); font-size: 13px; color: var(--gris); }
+  .phrase .transcript.good { border-color: var(--succes); background: #ecfdf5; }
+  .phrase .transcript.close { border-color: var(--warn); background: #fffbeb; }
+  .phrase .transcript.bad { border-color: var(--erreur); background: #fef2f2; }
+  .phrase .transcript b { color: var(--texte); }
+
+  .icon-btn { background: var(--rojo); color: white; border: none; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .2s; flex-shrink: 0; padding: 0; }
+  .icon-btn:hover { transform: scale(1.08); }
+  .icon-btn:active { transform: scale(.95); }
+  .icon-btn svg { width: 14px; height: 14px; fill: white; }
+  .icon-btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+  .play-btn { background: var(--rojo); }
+  .play-btn:hover { background: var(--oro-fonce); }
+  .mic-btn { background: var(--azul); }
+  .mic-btn:hover { background: #112a5c; }
+  .mic-btn.listening { background: var(--succes); animation: pulse 1.2s infinite; }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(16,185,129,.55); }
+    70% { box-shadow: 0 0 0 12px rgba(16,185,129,0); }
+    100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); }
+  }
+
+  .sound-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin: 16px 0; }
+  .sound-card { background: linear-gradient(135deg, white 0%, var(--rojo-pale) 100%); border-radius: 14px; padding: 18px; text-align: center; border: 2px solid transparent; transition: all .25s; cursor: pointer; }
+  .sound-card:hover { border-color: var(--rojo-clair); transform: translateY(-3px); box-shadow: var(--ombre-fort); }
+  .sound-card .sym { font-size: 32px; font-weight: 700; color: var(--rojo); margin-bottom: 4px; }
+  .sound-card .ipa { font-size: 13px; color: var(--azul); font-family: "Times New Roman", serif; margin-bottom: 4px; }
+  .sound-card .ex { color: var(--texte); font-weight: 600; margin: 4px 0; font-size: 14px; }
+  .sound-card .hint { font-size: 12px; color: var(--gris); }
+
+  .dialogue-toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 14px 0; padding: 12px 16px; background: linear-gradient(135deg, var(--rojo-pale) 0%, white 100%); border-radius: 12px; border: 1px solid var(--gris-clair); }
+  .dialogue-toolbar .label { font-size: 13px; color: var(--gris); font-weight: 600; }
+  .role-btn { background: white; border: 1.5px solid var(--gris-clair); border-radius: 20px; padding: 6px 14px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all .2s; }
+  .role-btn:hover { border-color: var(--rojo-clair); }
+  .role-btn.active { background: var(--rojo); border-color: var(--rojo); color: white; }
+  .ctrl-btn { background: var(--succes); color: white; border: none; border-radius: 20px; padding: 7px 16px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; transition: all .2s; margin-left: auto; }
+  .ctrl-btn:hover:not(:disabled) { background: #047857; }
+  .ctrl-btn.stop { background: var(--rojo); }
+  .ctrl-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+  .dialogue { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
+  .turn { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px; transition: all .25s; }
+  .turn.passive { cursor: pointer; }
+  .turn.passive:hover { background: var(--rojo-pale); }
+  .turn .avatar { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 13px; flex-shrink: 0; }
+  .turn .content { flex: 1; }
+  .turn .speaker { font-size: 12px; color: var(--gris); font-weight: 600; margin-bottom: 2px; }
+  .turn .es { font-weight: 600; color: var(--rojo); font-size: 15px; }
+  .turn .fr { color: var(--gris); font-size: 13px; margin-top: 2px; opacity: 0; max-height: 0; transition: all .25s; overflow: hidden; }
+  .turn.revealed .fr { opacity: 1; max-height: 60px; margin-top: 4px; }
+  .turn.active-line { background: #fffaeb; border: 2px dashed var(--oro); }
+  .turn.active-line .fr { opacity: 1; max-height: 60px; }
+  .turn.user-line { background: var(--rojo-pale); }
+  .turn.user-line.success { background: #ecfdf5; border-left: 4px solid var(--succes); }
+  .turn.user-line.almost { background: #fffbeb; border-left: 4px solid var(--warn); }
+  .turn.user-line.miss    { background: #fef2f2; border-left: 4px solid var(--erreur); }
+  .turn .actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+  .turn .user-transcript { font-size: 12px; color: var(--gris); margin-top: 4px; font-style: italic; }
+
+  .interactive-status { text-align: center; padding: 14px; background: white; border: 2px solid var(--rojo-pale); border-radius: 12px; margin: 12px 0; display: none; }
+  .interactive-status.show { display: block; }
+  .interactive-status .step { font-size: 13px; color: var(--gris); margin-bottom: 4px; }
+  .interactive-status .instr { font-weight: 600; color: var(--rojo); }
+  .interactive-status .instr.your-turn { color: var(--azul); }
+
+  .exercise { background: #fafbfc; border-radius: 14px; padding: 18px; margin: 14px 0; border: 1px solid var(--gris-clair); }
+  .exercise h4 { color: var(--rojo); font-size: 15px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .exercise .badge { background: var(--oro); color: #1a2332; font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 700; }
+  .practice-list { list-style: none; }
+  .practice-list li { padding: 8px 0; border-bottom: 1px dashed var(--gris-clair); display: flex; align-items: center; gap: 10px; }
+  .practice-list li:last-child { border-bottom: none; }
+  .practice-list .phrase-text { flex: 1; color: var(--rojo); font-weight: 500; font-size: 14px; }
+  .check { width: 22px; height: 22px; border: 2px solid var(--gris-clair); border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .2s; flex-shrink: 0; }
+  .check:hover { border-color: var(--rojo); }
+  .check.done { background: var(--succes); border-color: var(--succes); }
+  .check.done::after { content: "✓"; color: white; font-weight: 700; font-size: 14px; }
+
+  .fill-blank { line-height: 2.4; margin: 8px 0; font-size: 14.5px; }
+  .fill-blank input { border: none; border-bottom: 2px solid var(--rojo-clair); background: var(--rojo-pale); padding: 4px 10px; border-radius: 6px 6px 0 0; font: inherit; width: 100px; text-align: center; color: var(--rojo); font-weight: 600; }
+  .fill-blank input.correct { background: #d1fae5; border-color: var(--succes); }
+  .fill-blank input.wrong { background: #fee2e2; border-color: var(--erreur); }
+  .check-btn { background: var(--rojo); color: white; border: none; padding: 10px 20px; border-radius: 10px; cursor: pointer; font-weight: 600; font-family: inherit; margin-top: 10px; transition: all .2s; font-size: 14px; }
+  .check-btn:hover { background: var(--rojo-clair); transform: translateY(-1px); }
+  .check-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+  .quiz-q { background: white; border: 2px solid var(--gris-clair); border-radius: 14px; padding: 18px; margin: 12px 0; transition: all .25s; }
+  .quiz-q.answered.correct { border-color: var(--succes); background: #f0fdf4; }
+  .quiz-q.answered.wrong { border-color: var(--erreur); background: #fef2f2; }
+  .quiz-q .q-num { display: inline-block; background: var(--rojo); color: white; width: 26px; height: 26px; line-height: 26px; text-align: center; border-radius: 50%; font-weight: 700; font-size: 12px; margin-right: 8px; }
+  .quiz-q .q-text { font-weight: 600; margin-bottom: 12px; font-size: 14.5px; }
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .opt { padding: 10px 14px; border: 1.5px solid var(--gris-clair); border-radius: 10px; cursor: pointer; transition: all .15s; background: white; font-size: 14px; }
+  .opt:hover { border-color: var(--rojo-clair); background: var(--rojo-pale); }
+  .opt.selected { border-color: var(--rojo); background: var(--rojo-pale); font-weight: 600; }
+  .opt.correct-answer { border-color: var(--succes); background: #d1fae5; }
+  .opt.wrong-answer { border-color: var(--erreur); background: #fee2e2; }
+  .feedback { margin-top: 10px; font-size: 13px; color: var(--gris); }
+  .feedback.show { display: block; }
+  .feedback.hide { display: none; }
+
+  .quiz-result { margin-top: 22px; padding: 22px; background: linear-gradient(135deg, var(--rojo-pale) 0%, white 100%); border-radius: 14px; text-align: center; display: none; }
+  .quiz-result.show { display: block; animation: fade .4s; }
+  .quiz-result .score { font-size: 40px; font-weight: 700; color: var(--rojo); margin: 6px 0; }
+  .quiz-result .verdict { font-size: 17px; font-weight: 600; }
+  .quiz-result .advice { color: var(--gris); margin-top: 8px; font-size: 13.5px; }
+
+  .nav-buttons { display: flex; justify-content: space-between; margin-top: 20px; gap: 10px; }
+  .nav-btn { background: var(--rojo); color: white; border: none; padding: 12px 22px; border-radius: 10px; cursor: pointer; font-weight: 600; font-family: inherit; font-size: 14px; transition: all .2s; flex: 1; max-width: 200px; }
+  .nav-btn:hover:not(:disabled) { background: var(--rojo-clair); transform: translateY(-1px); }
+  .nav-btn:disabled { opacity: .35; cursor: not-allowed; }
+  .nav-btn.secondary { background: white; color: var(--rojo); border: 1.5px solid var(--rojo); }
+
+  .memo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 16px 0; }
+  .memo-card { background: linear-gradient(135deg, white 0%, #fef9e7 100%); border: 2px solid var(--rojo-pale); border-radius: 14px; padding: 16px; cursor: pointer; position: relative; min-height: 95px; transition: all .2s; }
+  .memo-card:hover { border-color: var(--rojo-clair); transform: translateY(-2px); box-shadow: var(--ombre); }
+  .memo-card .num { position: absolute; top: 8px; right: 12px; background: var(--oro); color: #1a2332; width: 22px; height: 22px; line-height: 22px; border-radius: 50%; text-align: center; font-size: 12px; font-weight: 700; }
+  .memo-card .es { font-size: 16px; font-weight: 700; color: var(--rojo); margin: 4px 0; }
+  .memo-card .fr { font-size: 12.5px; color: var(--gris); }
+
+  footer { text-align: center; margin-top: 24px; padding: 16px; color: var(--gris); font-size: 13px; }
+
+  @media (max-width: 640px) {
+    body { padding: 12px; }
+    header { padding: 22px 18px; }
+    header h1 { font-size: 19px; }
+    .card { padding: 20px; }
+    .phrase { grid-template-columns: 1fr auto auto; }
+    .phrase .fr, .phrase .context { text-align: left; grid-column: 1 / -1; }
+    .tab { font-size: 12px; min-width: 80px; padding: 9px 6px; }
+    .local-theme-btn { font-size: 12px; padding: 6px 9px; }
+    .local-theme-picker .label { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="top">
+      <div>
+        <h1>🇪🇸 Espagnol Interactif</h1>
+        <div class="sub">Niveau A1–A2 • Castellano (Espagne) • 7 thèmes • Reconnaissance vocale</div>
+      </div>
+      <div class="header-controls">
+        <div class="theme-badge" id="themeBadge"></div>
+        <div class="voice-control">
+          <label for="voicePicker">🔊 Voix</label>
+          <select id="voicePicker" class="voice-picker" aria-label="Choisir la voix"></select>
+          <button id="voiceTestBtn" class="voice-test-btn" title="Tester la voix">▶</button>
+        </div>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText">Progression : 0 / 8 modules</div>
+  </header>
+
+  <div class="browser-notes">
+    <div class="notice info">
+      🎤 <div><b>Reconnaissance vocale</b> : cliquez sur 🎙 à côté d'une phrase pour la dire. L'app compare votre prononciation à la cible. (Chrome / Edge / Safari requis, micro autorisé.)</div>
+    </div>
+    <div class="notice warn hidden" id="noSpeechRec">⚠️ Votre navigateur ne supporte pas la reconnaissance vocale. Utilisez Chrome, Edge ou Safari.</div>
+    <div class="notice warn hidden" id="noVoice">🔊 Pas de voix espagnole installée — voix par défaut utilisée.</div>
+  </div>
+
+  <nav class="tabs" id="tabs"></nav>
+
+  <section class="card" data-card="0">
+    <h2>Objectifs <span class="duration">2 min</span></h2>
+    <div id="objectifsContent"></div>
+    <div class="tip">💡 <b>Méthode :</b> 🔊 = écouter • 🎙 = parler (vérification auto). Le module 4 propose un <b>dialogue interactif</b> où vous jouez un rôle. Le sélecteur de thème apparaît dans Vocabulaire, Dialogue et Exercices.</div>
+  </section>
+
+  <section class="card" data-card="1">
+    <h2>1. Échauffement <span class="duration">3 min</span></h2>
+    <div class="intro">Salutations universelles — base de tous les thèmes. 🔊 pour écouter, 🎙 pour vous tester.</div>
+    <h3>Les salutations</h3>
+    <div class="phrase-grid" id="grid-salutations"></div>
+    <div class="tip">🇪🇸 <b>En Espagne,</b> on ouvre les exclamations et les questions par ¡ et ¿ : <i>¡Hola!</i>, <i>¿Cómo estás?</i>. Le « th » sur le z et le c (devant e/i) est la marque la plus reconnaissable du castillan.</div>
+  </section>
+
+  <section class="card" data-card="2">
+    <h2>2. Vocabulaire clé <span class="duration">5 min</span></h2>
+    <div class="local-theme-picker" data-local-picker></div>
+    <div id="vocabContainer"></div>
+    <div class="tip" id="vocabTip"></div>
+  </section>
+
+  <section class="card" data-card="3">
+    <h2>3. Prononciation castillane <span class="duration">5 min</span></h2>
+    <div class="intro">Cliquez sur une carte pour entendre le son. Transcription en <b style="color:var(--azul)">[API]</b>.</div>
+    <div class="sound-grid" id="soundGrid"></div>
+    <div class="exercise">
+      <h4>Drill de prononciation <span class="badge">🎙 testez-vous</span></h4>
+      <p style="font-size:13px;color:var(--gris);margin-bottom:10px;">Cliquez sur le micro et lisez à voix haute.</p>
+      <ul class="practice-list" id="drillList"></ul>
+    </div>
+  </section>
+
+  <section class="card" data-card="4">
+    <h2>4. Dialogue modèle <span class="duration">5 min</span></h2>
+    <div class="local-theme-picker" data-local-picker></div>
+    <div class="intro" id="dialogueIntro"></div>
+    <div class="dialogue-toolbar">
+      <span class="label">Mode :</span>
+      <button class="role-btn active" data-mode="passive">📖 Lecture</button>
+      <button class="role-btn" data-mode="interactive">🎭 Interactif</button>
+      <div id="rolePicker" style="display:none;gap:6px;">
+        <span class="label" style="margin-left:8px;">Je joue :</span>
+        <button class="role-btn" id="roleA">A</button>
+        <button class="role-btn" id="roleB">B</button>
+      </div>
+      <button class="ctrl-btn" id="dialogueRun" disabled>▶ Commencer</button>
+    </div>
+    <div class="interactive-status" id="interactiveStatus">
+      <div class="step" id="statusStep"></div>
+      <div class="instr" id="statusInstr"></div>
+    </div>
+    <div class="dialogue" id="dialogue"></div>
+    <div class="tip">🎭 <b>Mode interactif :</b> l'app dit les répliques de votre partenaire, c'est à vous de dire les vôtres. 🎙 pour réessayer, ⏭ pour avancer.</div>
+  </section>
+
+  <section class="card" data-card="5">
+    <h2>5. Exercices d'expression orale <span class="duration">8 min</span></h2>
+    <div class="local-theme-picker" data-local-picker></div>
+
+    <div class="exercise">
+      <h4>Exercice 1 — Échauffement vocal <span class="badge">2 min</span></h4>
+      <p style="font-size:13px;color:var(--gris);">Cliquez 🎙 et dites la phrase. L'app valide votre prononciation.</p>
+      <ul class="practice-list" id="voiceList"></ul>
+    </div>
+
+    <div class="exercise">
+      <h4>Exercice 2 — Jeu de rôle libre <span class="badge">3 min</span></h4>
+      <div id="rolePlayPrompt"></div>
+      <button class="check-btn" onclick="markRolePlay(this)">✓ J'ai fait le jeu de rôle</button>
+    </div>
+
+    <div class="exercise">
+      <h4>Exercice 3 — Complétez à voix haute <span class="badge">3 min</span></h4>
+      <p style="font-size:13px;color:var(--gris);">Tapez les mots manquants, puis dites la phrase complète.</p>
+      <div id="blanksContainer"></div>
+      <button class="check-btn" onclick="checkBlanks()">Vérifier mes réponses</button>
+      <span id="blanksResult" style="margin-left:10px;font-weight:600;"></span>
+    </div>
+  </section>
+
+  <section class="card" data-card="6">
+    <h2>6. Quiz récapitulatif <span class="duration">4 min</span></h2>
+    <div class="intro">5 questions sur le thème en cours.</div>
+    <div id="quizContainer"></div>
+    <button class="check-btn" id="submitQuiz" onclick="submitQuiz()" style="margin-top:16px;width:100%;">Voir mon score</button>
+    <div class="quiz-result" id="quizResult"></div>
+  </section>
+
+  <section class="card" data-card="7">
+    <h2>Mémo de poche <span class="duration">À garder</span></h2>
+    <div class="intro">Les phrases clés du thème. Cliquez sur une carte pour l'entendre.</div>
+    <div class="memo-grid" id="memoGrid"></div>
+    <div class="tip">⏱ <b>Conseil :</b> révisez ces cartes en marchant, à voix haute. 5 minutes/jour suffisent.</div>
+  </section>
+
+  <div class="nav-buttons">
+    <button class="nav-btn secondary" id="prevBtn" onclick="navigate(-1)">← Précédent</button>
+    <button class="nav-btn" id="nextBtn" onclick="navigate(1)">Suivant →</button>
+  </div>
+
+  <footer>🇪🇸 ¡Buen estudio, Isabelle! • 7 thèmes • 8 modules • Reconnaissance vocale</footer>
+</div>
+
+<script>
+const tabs = [
+  { id: 0, label: "Objectifs", short: "Obj." },
+  { id: 1, label: "Échauffement", short: "Échauf." },
+  { id: 2, label: "Vocabulaire", short: "Voc." },
+  { id: 3, label: "Prononciation", short: "Pronon." },
+  { id: 4, label: "Dialogue", short: "Dial." },
+  { id: 5, label: "Exercices", short: "Exos" },
+  { id: 6, label: "Quiz", short: "Quiz" },
+  { id: 7, label: "Mémo", short: "Mémo" },
+];
+
+const salutations = [
+  { es: "¡Hola!", fr: "Salut !", ctx: "Universel" },
+  { es: "Buenos días.", fr: "Bonjour", ctx: "Matin" },
+  { es: "Buenas tardes.", fr: "Bon après-midi", ctx: "Après-midi" },
+  { es: "Buenas noches.", fr: "Bonsoir / Bonne nuit", ctx: "Soir" },
+  { es: "Adiós.", fr: "Au revoir", ctx: "Universel" },
+  { es: "Hasta luego.", fr: "À tout à l'heure", ctx: "Informel" },
+  { es: "Por favor.", fr: "S'il vous plaît", ctx: "Universel" },
+  { es: "Gracias. De nada.", fr: "Merci. De rien.", ctx: "Universel" },
+];
+
+const sounds = [
+  { sym: "ñ", ipa: "[ɲ]", ex: "mañana, niño", hint: "Comme « gn » de champignon", sample: "mañana, niño, año" },
+  { sym: "ll", ipa: "[ʎ] / [ʝ]", ex: "llamar, calle", hint: "Comme « y » de yo-yo en Espagne", sample: "llamar, calle, paella" },
+  { sym: "rr", ipa: "[r]", ex: "perro, carro", hint: "R fortement roulé (≠ r simple)", sample: "perro, carro, arroz" },
+  { sym: "j / g(e,i)", ipa: "[x]", ex: "jamón, gente", hint: "H guttural, comme la jota", sample: "jamón, gente, jueves" },
+  { sym: "z / c(e,i)", ipa: "[θ]", ex: "gracias, zapato", hint: "« th » anglais — la marque du castillan", sample: "gracias, zapato, cinco" },
+];
+
+const drills = [
+  "mañana, niño, año, baño",
+  "llamar, calle, paella, lluvia",
+  "perro, carro, arroz, rojo",
+  "jamón, gente, jueves, gigante",
+  "gracias, zapato, cinco, plaza",
+];
+
+const themes = {
+  presentaciones: {
+    label: "Présentations", emoji: "👋",
+    objectifs: [
+      "Saluer et prendre congé en espagnol",
+      "Vous présenter (nom, origine, nationalité)",
+      "Demander et donner des nouvelles",
+      "Tenir un mini-dialogue de présentation",
+    ],
+    vocab: [
+      { title: "Se présenter", items: [
+        { es: "¿Cómo se llama?", fr: "Comment vous appelez-vous ?", ctx: "Formel" },
+        { es: "¿Cómo te llamas?", fr: "Comment t'appelles-tu ?", ctx: "Informel" },
+        { es: "Me llamo Marie.", fr: "Je m'appelle Marie.", ctx: "Réponse" },
+        { es: "Encantado / Encantada.", fr: "Enchanté(e).", ctx: "Accord m / f" },
+        { es: "Mucho gusto.", fr: "Enchanté(e).", ctx: "Synonyme" },
+        { es: "¿De dónde es?", fr: "D'où venez-vous ?", ctx: "Formel" },
+        { es: "Soy de París.", fr: "Je viens de Paris.", ctx: "Réponse" },
+        { es: "Soy francés / francesa.", fr: "Je suis français(e).", ctx: "Accord m / f" },
+      ]},
+      { title: "Demander des nouvelles", items: [
+        { es: "¿Cómo está?", fr: "Comment allez-vous ?", ctx: "Formel" },
+        { es: "¿Cómo estás?", fr: "Comment vas-tu ?", ctx: "Informel" },
+        { es: "¿Qué tal?", fr: "Ça va ?", ctx: "Très familier" },
+        { es: "Estoy bien, gracias.", fr: "Je vais bien, merci.", ctx: "Réponse" },
+        { es: "¿Y usted? / ¿Y tú?", fr: "Et vous ? / Et toi ?", ctx: "Renvoi" },
+        { es: "Más o menos.", fr: "Comme ci comme ça.", ctx: "Universel" },
+      ]},
+    ],
+    vocabTip: "⚡ <b>Point clé :</b> en Espagne, on tutoie (tú) très rapidement entre adultes — beaucoup plus qu'en France. « Usted » est réservé aux personnes âgées ou en contexte très formel.",
+    dialogue: {
+      intro: "📍 <b>En una cafetería del barrio de Malasaña, Madrid</b>",
+      A: { name: "Ana", color: "var(--rojo)" },
+      B: { name: "Pablo", color: "var(--azul)" },
+      lines: [
+        { sp: "A", es: "¡Hola! Buenos días.", fr: "Salut ! Bonjour." },
+        { sp: "B", es: "Buenos días. ¿Cómo estás?", fr: "Bonjour. Comment vas-tu ?" },
+        { sp: "A", es: "Estoy bien, gracias. ¿Y tú?", fr: "Je vais bien, merci. Et toi ?" },
+        { sp: "B", es: "También bien. ¿Cómo te llamas?", fr: "Bien aussi. Comment t'appelles-tu ?" },
+        { sp: "A", es: "Me llamo Ana. ¿Y tú?", fr: "Je m'appelle Ana. Et toi ?" },
+        { sp: "B", es: "Me llamo Pablo. Mucho gusto.", fr: "Je m'appelle Pablo. Enchanté." },
+        { sp: "A", es: "Encantada. ¿De dónde eres?", fr: "Enchantée. D'où viens-tu ?" },
+        { sp: "B", es: "Soy de Madrid. ¿Y tú?", fr: "Je suis de Madrid. Et toi ?" },
+        { sp: "A", es: "Soy de París, soy francesa.", fr: "Je suis de Paris, je suis française." },
+        { sp: "B", es: "¡Qué bien! Bienvenida a España.", fr: "Super ! Bienvenue en Espagne." },
+        { sp: "A", es: "¡Gracias! Hasta luego.", fr: "Merci ! À tout à l'heure." },
+        { sp: "B", es: "Adiós, buenas tardes.", fr: "Au revoir, bon après-midi." },
+      ],
+    },
+    voicePhrases: [
+      "Buenos días, ¿cómo está?",
+      "Me llamo Marie, mucho gusto.",
+      "Soy francesa, soy de París.",
+      "No hablo muy bien, pero estoy aprendiendo.",
+    ],
+    rolePlay: "Rejouez le dialogue avec votre identité : <i>« Me llamo [prénom]. Soy de [ville]. Soy francés / francesa. »</i>",
+    blanks: [
+      { tpl: "— ¡Hola! [Buenos] días. ¿Cómo [está]?" },
+      { tpl: "— Me [llamo] Marie. ¿Y [tú]?" },
+      { tpl: "— [Soy] de París, soy [francesa]." },
+      { tpl: "— Mucho [gusto]. ¡[Hasta] luego!" },
+    ],
+    quiz: [
+      { q: "« Bonjour » (le matin) :", options: ["Buenas noches", "Buenos días", "Adiós", "Hola tarde"], correct: 1, explain: "« Buenos días » jusqu'à environ 13h-14h en Espagne." },
+      { q: "Forme FORMELLE de « Comment vas-tu ? » :", options: ["¿Cómo estás?", "¿Qué tal?", "¿Cómo está?", "¿Cómo es?"], correct: 2, explain: "« Estás » = tu (informel) ; « está » = usted (formel)." },
+      { q: "Une femme dit « Enchantée » :", options: ["Encantado", "Encantada", "Bienvenido", "Adiós"], correct: 1, explain: "« Encantada » s'accorde au féminin." },
+      { q: "« ñ » se prononce :", options: ["n + h", "ny anglais", "gn de champignon", "ch"], correct: 2, explain: "« ñ » est identique au « gn » français." },
+      { q: "« Gracias » en Espagne se prononce :", options: ["grah-syas", "grah-thias", "grah-zee-as", "grah-tyas"], correct: 1, explain: "Le [θ] (th anglais) sur c devant e/i est typique du castillan. En Amérique latine on dit « grah-syas »." },
+    ],
+    memo: [
+      { es: "¡Hola! Buenos días.", fr: "Salut ! Bonjour." },
+      { es: "¿Cómo está? / ¿Cómo estás?", fr: "Comment allez-vous ? / vas-tu ?" },
+      { es: "Estoy bien, gracias.", fr: "Je vais bien, merci." },
+      { es: "Me llamo ___.", fr: "Je m'appelle ___." },
+      { es: "Encantado / Encantada.", fr: "Enchanté(e)." },
+      { es: "¿De dónde es / eres?", fr: "D'où venez-vous / viens-tu ?" },
+      { es: "Soy de ___, soy francesa.", fr: "Je viens de ___, je suis française." },
+      { es: "Adiós, ¡hasta luego!", fr: "Au revoir, à tout à l'heure !" },
+    ],
+  },
+
+  restaurante: {
+    label: "Restaurant", emoji: "🍽",
+    objectifs: [
+      "Demander une table et la carte",
+      "Commander avec « quisiera » (formule polie)",
+      "Décrire un plat (j'aime / je n'aime pas)",
+      "Demander l'addition et payer",
+    ],
+    vocab: [
+      { title: "Arriver au restaurant", items: [
+        { es: "Una mesa para dos, por favor.", fr: "Une table pour deux, SVP.", ctx: "À l'entrée" },
+        { es: "¿Tiene mesa libre?", fr: "Avez-vous une table libre ?", ctx: "Sans réservation" },
+        { es: "¿Me trae la carta?", fr: "Pouvez-vous apporter la carte ?", ctx: "Demande" },
+        { es: "¿Tiene reserva?", fr: "Avez-vous réservé ?", ctx: "Question du serveur" },
+        { es: "¿Aceptan tarjeta?", fr: "Vous acceptez la carte ?", ctx: "Avant de payer" },
+      ]},
+      { title: "Commander et déguster", items: [
+        { es: "Quisiera...", fr: "Je voudrais...", ctx: "Politesse" },
+        { es: "¿Qué me recomienda?", fr: "Que me recommandez-vous ?", ctx: "Demander conseil" },
+        { es: "Una agua con gas.", fr: "Une eau gazeuse.", ctx: "Boisson" },
+        { es: "Una agua sin gas.", fr: "Une eau plate.", ctx: "Boisson" },
+        { es: "Está delicioso.", fr: "C'est délicieux.", ctx: "Compliment" },
+        { es: "La cuenta, por favor.", fr: "L'addition, SVP.", ctx: "Fin du repas" },
+      ]},
+    ],
+    vocabTip: "🍷 <b>Bon à savoir :</b> en Espagne, « <b>la carta</b> » = la carte (au menu), « <b>el menú</b> » = le menu du jour (formule). À midi, beaucoup de bars proposent « <b>el menú del día</b> » : entrée + plat + dessert + boisson pour 12–15 €.",
+    dialogue: {
+      intro: "📍 <b>Una noche en un mesón del centro de Madrid</b>",
+      A: { name: "Cliente", color: "var(--rojo)" },
+      B: { name: "Camarero", color: "var(--azul)" },
+      lines: [
+        { sp: "B", es: "Buenas tardes, ¿tienen reserva?", fr: "Bonsoir, avez-vous réservé ?" },
+        { sp: "A", es: "No, pero somos solo dos. ¿Hay mesa?", fr: "Non, mais on est deux. Y a-t-il une table ?" },
+        { sp: "B", es: "Sí, síganme. Aquí tienen la carta.", fr: "Oui, suivez-moi. Voici la carte." },
+        { sp: "A", es: "Gracias. ¿Qué nos recomienda?", fr: "Merci. Que recommandez-vous ?" },
+        { sp: "B", es: "La paella de marisco está buenísima hoy.", fr: "La paella de fruits de mer est excellente aujourd'hui." },
+        { sp: "A", es: "Quisiera una paella y una agua, por favor.", fr: "Je voudrais une paella et une eau, SVP." },
+        { sp: "B", es: "¿Con gas o sin gas?", fr: "Gazeuse ou plate ?" },
+        { sp: "A", es: "Sin gas, por favor.", fr: "Plate, SVP." },
+        { sp: "B", es: "¿Algo más?", fr: "Autre chose ?" },
+        { sp: "A", es: "No, gracias. La cuenta, por favor.", fr: "Non, merci. L'addition, SVP." },
+        { sp: "B", es: "Aquí tienen. Aceptamos tarjeta.", fr: "La voici. Nous acceptons la carte." },
+        { sp: "A", es: "Perfecto. ¡Estaba todo buenísimo!", fr: "Parfait. Tout était excellent !" },
+      ],
+    },
+    voicePhrases: [
+      "Una mesa para dos, por favor.",
+      "Quisiera una paella y una agua sin gas.",
+      "Está delicioso, gracias.",
+      "La cuenta, por favor. ¿Aceptan tarjeta?",
+    ],
+    rolePlay: "Vous arrivez seul(e) dans un restaurant à Barcelone. Demandez une table, la carte, commandez un plat et une boisson, puis l'addition.",
+    blanks: [
+      { tpl: "— Buenas [tardes], una [mesa] para dos, por [favor]." },
+      { tpl: "— [Quisiera] una paella y una agua con [gas]." },
+      { tpl: "— Está [delicioso], gracias. La [cuenta], por favor." },
+      { tpl: "— ¿[Aceptan] tarjeta? Sí, [claro]." },
+    ],
+    quiz: [
+      { q: "« L'addition, SVP » :", options: ["La carta, por favor.", "La cuenta, por favor.", "El menú, por favor.", "La mesa, por favor."], correct: 1, explain: "« La cuenta » = l'addition. « La carta » = la carte." },
+      { q: "Eau plate :", options: ["Agua con gas", "Agua sin gas", "Agua caliente", "Agua fría"], correct: 1, explain: "« sin gas » = sans bulles. Notez : « una agua » (féminin mais avec « una » pour l'euphonie)." },
+      { q: "« Quisiera » sert à :", options: ["Demander l'heure", "Refuser poliment", "Commander poliment", "Saluer"], correct: 2, explain: "« Quisiera » = forme polie de « quiero »." },
+      { q: "La paella vient de :", options: ["Madrid", "Barcelone", "Valence", "Séville"], correct: 2, explain: "La paella est valencienne. Beaucoup de restaurants partout en Espagne en servent." },
+      { q: "« Buenísimo » signifie :", options: ["Pas mal", "Très bon", "Trop cher", "Trop salé"], correct: 1, explain: "Suffixe -ísimo = superlatif : excellent, extraordinairement bon." },
+    ],
+    memo: [
+      { es: "Una mesa para dos.", fr: "Une table pour deux." },
+      { es: "¿Me trae la carta?", fr: "La carte, SVP ?" },
+      { es: "Quisiera...", fr: "Je voudrais..." },
+      { es: "¿Qué me recomienda?", fr: "Que recommandez-vous ?" },
+      { es: "Con gas / sin gas", fr: "Gazeuse / plate" },
+      { es: "¡Está delicioso!", fr: "C'est délicieux !" },
+      { es: "La cuenta, por favor.", fr: "L'addition, SVP." },
+      { es: "¿Aceptan tarjeta?", fr: "Vous acceptez la carte ?" },
+    ],
+  },
+
+  camino: {
+    label: "Chemin", emoji: "🗺",
+    objectifs: [
+      "Demander poliment son chemin",
+      "Comprendre les directions (droite, gauche, tout droit)",
+      "Nommer les lieux courants",
+      "Comprendre une réponse simple avec les transports",
+    ],
+    vocab: [
+      { title: "Demander la direction", items: [
+        { es: "Perdone, ¿dónde está...?", fr: "Excusez-moi, où se trouve... ?", ctx: "Politesse" },
+        { es: "¿Cómo voy al centro?", fr: "Comment vais-je au centre ?", ctx: "Itinéraire" },
+        { es: "¿Está lejos de aquí?", fr: "C'est loin d'ici ?", ctx: "Distance" },
+        { es: "¿Hay un mapa?", fr: "Y a-t-il une carte ?", ctx: "Demande" },
+        { es: "¿Puede repetir, por favor?", fr: "Pouvez-vous répéter ?", ctx: "Incompris" },
+      ]},
+      { title: "Directions et lieux", items: [
+        { es: "A la derecha.", fr: "À droite.", ctx: "Direction" },
+        { es: "A la izquierda.", fr: "À gauche.", ctx: "Direction" },
+        { es: "Todo recto.", fr: "Tout droit.", ctx: "Direction" },
+        { es: "En la esquina.", fr: "Au coin de la rue.", ctx: "Repère" },
+        { es: "La estación.", fr: "La gare.", ctx: "Lieu" },
+        { es: "La farmacia.", fr: "La pharmacie.", ctx: "Lieu" },
+        { es: "El museo.", fr: "Le musée.", ctx: "Lieu" },
+        { es: "La plaza.", fr: "La place.", ctx: "Lieu" },
+      ]},
+    ],
+    vocabTip: "🚇 <b>À Madrid,</b> le métro a 12 lignes. Pour dire « prendre le métro » : <b>coger el metro</b> ou <b>el autobús</b>. ⚠️ <b>Attention :</b> en Amérique latine « coger » est très vulgaire — on dit <b>tomar</b>. En Espagne c'est neutre.",
+    dialogue: {
+      intro: "📍 <b>En la calle, en el centro de Madrid</b>",
+      A: { name: "Turista", color: "var(--rojo)" },
+      B: { name: "Madrileño", color: "var(--azul)" },
+      lines: [
+        { sp: "A", es: "Perdone, ¿dónde está el Museo del Prado?", fr: "Excusez-moi, où se trouve le Musée du Prado ?" },
+        { sp: "B", es: "Ah, es fácil. Siga todo recto.", fr: "C'est facile. Continuez tout droit." },
+        { sp: "A", es: "¿Está lejos?", fr: "C'est loin ?" },
+        { sp: "B", es: "A pie, unos quince minutos.", fr: "À pied, environ 15 minutes." },
+        { sp: "A", es: "¿Y en metro?", fr: "Et en métro ?" },
+        { sp: "B", es: "Coja la línea dos, dirección Banco de España.", fr: "Prenez la ligne 2, direction Banco de España." },
+        { sp: "A", es: "¿En qué estación me bajo?", fr: "À quelle station je descends ?" },
+        { sp: "B", es: "En Banco de España. Después solo cinco minutos andando.", fr: "À Banco de España. Puis 5 min à pied." },
+        { sp: "A", es: "¿Puede repetir, por favor?", fr: "Pouvez-vous répéter, SVP ?" },
+        { sp: "B", es: "Claro. Línea dos, baja en Banco de España.", fr: "Bien sûr. Ligne 2, sortie Banco de España." },
+        { sp: "A", es: "¡Muchas gracias!", fr: "Merci beaucoup !" },
+        { sp: "B", es: "De nada. ¡Buena visita!", fr: "De rien. Bonne visite !" },
+      ],
+    },
+    voicePhrases: [
+      "Perdone, ¿dónde está la estación?",
+      "¿Está lejos de aquí?",
+      "A la derecha, a la izquierda, todo recto.",
+      "¿Puede repetir, por favor?",
+    ],
+    rolePlay: "Vous cherchez la pharmacie. Demandez votre chemin à un passant. Comprenez la réponse (gauche / droite / tout droit) et remerciez.",
+    blanks: [
+      { tpl: "— [Perdone], ¿dónde [está] la estación?" },
+      { tpl: "— Siga todo [recto], luego gire a la [derecha]." },
+      { tpl: "— ¿Está [lejos]? No, son unos diez [minutos]." },
+      { tpl: "— ¡Muchas [gracias]! De [nada]." },
+    ],
+    quiz: [
+      { q: "« À droite » :", options: ["A la izquierda", "A la derecha", "Todo recto", "Atrás"], correct: 1, explain: "Mémo : « derecha » comme « directe »." },
+      { q: "« Tout droit » :", options: ["A la derecha", "Todo recto", "Adelante", "Hacia delante"], correct: 1, explain: "« Recto » seul ou « todo recto » — figés." },
+      { q: "« Coja la línea dos » :", options: ["Achetez le billet 2", "Prenez la ligne 2", "Évitez la ligne 2", "Suivez le panneau 2"], correct: 1, explain: "« coger » = prendre (Espagne). En LatAm on dit « tome » (de « tomar »)." },
+      { q: "Demander de répéter :", options: ["¡Repite!", "¿Puede repetir, por favor?", "¿Otra vez?", "No entiendo nada."], correct: 1, explain: "« Pode… por favor? » : formule polie standard." },
+      { q: "« Unos quince minutos a pie » :", options: ["15 min en voiture", "15 min à pied", "5 min en bus", "50 min à pied"], correct: 1, explain: "« a pie » = à pied. « unos » = environ." },
+    ],
+    memo: [
+      { es: "Perdone, ¿dónde está...?", fr: "Excusez-moi, où se trouve... ?" },
+      { es: "Todo recto.", fr: "Tout droit." },
+      { es: "A la derecha / a la izquierda.", fr: "À droite / à gauche." },
+      { es: "¿Está lejos? / Está cerca.", fr: "C'est loin ? / près." },
+      { es: "Coja el metro / el autobús.", fr: "Prenez le métro / bus." },
+      { es: "¿Puede repetir, por favor?", fr: "Pouvez-vous répéter ?" },
+      { es: "La estación / el museo / la farmacia.", fr: "La gare / musée / pharmacie." },
+      { es: "De nada. ¡Buena visita!", fr: "De rien. Bonne visite !" },
+    ],
+  },
+
+  compras: {
+    label: "Achats", emoji: "🛍",
+    objectifs: [
+      "Demander un prix et comprendre la réponse (nombres)",
+      "Essayer un vêtement (tailles)",
+      "Payer en espèces ou par carte",
+      "Conclure ou refuser l'achat poliment",
+    ],
+    vocab: [
+      { title: "Nombres utiles (0–100)", items: [
+        { es: "uno, dos, tres", fr: "1, 2, 3", ctx: "Comptez" },
+        { es: "cuatro, cinco, seis", fr: "4, 5, 6", ctx: "Comptez" },
+        { es: "siete, ocho, nueve, diez", fr: "7, 8, 9, 10", ctx: "Comptez" },
+        { es: "veinte, treinta, cuarenta", fr: "20, 30, 40", ctx: "Dizaines" },
+        { es: "cincuenta, cien", fr: "50, 100", ctx: "Dizaines" },
+        { es: "veinticinco", fr: "25", ctx: "Soudé (≠ veinte y cinco)" },
+      ]},
+      { title: "Faire des achats", items: [
+        { es: "¿Cuánto cuesta?", fr: "Combien ça coûte ?", ctx: "Prix" },
+        { es: "Es muy caro.", fr: "C'est très cher.", ctx: "Réaction" },
+        { es: "¿Puedo probármelo?", fr: "Puis-je l'essayer ?", ctx: "Vêtement" },
+        { es: "¿Tiene una talla más pequeña?", fr: "Une taille plus petite ?", ctx: "Demande" },
+        { es: "Me lo llevo.", fr: "Je le prends.", ctx: "Décision" },
+        { es: "Pago con tarjeta.", fr: "Je paie par carte.", ctx: "Paiement" },
+        { es: "¿Hay descuento?", fr: "Y a-t-il une remise ?", ctx: "Négocier" },
+      ]},
+    ],
+    vocabTip: "💰 <b>Astuce :</b> les nombres 16 à 29 sont <b>soudés</b> en un seul mot : <b>dieciséis</b> (16), <b>veintiuno</b> (21), <b>veinticinco</b> (25). À partir de 31, on sépare : <b>treinta y uno</b>, <b>cuarenta y dos</b>, etc.",
+    dialogue: {
+      intro: "📍 <b>En una tienda de Gran Vía, Madrid</b>",
+      A: { name: "Cliente", color: "var(--rojo)" },
+      B: { name: "Dependienta", color: "var(--azul)" },
+      lines: [
+        { sp: "B", es: "Buenos días, ¿puedo ayudarle?", fr: "Bonjour, je peux vous aider ?" },
+        { sp: "A", es: "Buenos días. ¿Cuánto cuesta este jersey?", fr: "Bonjour. Combien coûte ce pull ?" },
+        { sp: "B", es: "Cuesta veinticinco euros.", fr: "25 euros." },
+        { sp: "A", es: "¿Puedo probármelo?", fr: "Puis-je l'essayer ?" },
+        { sp: "B", es: "Claro. Los probadores están allí.", fr: "Bien sûr. Les cabines sont là-bas." },
+        { sp: "A", es: "¿Tiene una talla más pequeña?", fr: "Une taille plus petite ?" },
+        { sp: "B", es: "Sí, ¿cuál es su talla?", fr: "Oui, votre taille ?" },
+        { sp: "A", es: "La M, creo.", fr: "M, je crois." },
+        { sp: "B", es: "Aquí tiene. ¡Le queda muy bien!", fr: "Voici. Ça vous va très bien !" },
+        { sp: "A", es: "Gracias. Me lo llevo. ¿Aceptan tarjeta?", fr: "Merci. Je le prends. Vous acceptez la carte ?" },
+        { sp: "B", es: "Sí, claro. ¿Algo más?", fr: "Oui. Autre chose ?" },
+        { sp: "A", es: "No, eso es todo. Gracias.", fr: "Non, c'est tout. Merci." },
+      ],
+    },
+    voicePhrases: [
+      "¿Cuánto cuesta este jersey?",
+      "¿Puedo probármelo, por favor?",
+      "¿Tiene una talla más pequeña?",
+      "Me lo llevo. Pago con tarjeta.",
+    ],
+    rolePlay: "Cadeau à 30 € maximum. Demandez le prix, négociez une remise, concluez l'achat (carte ou espèces).",
+    blanks: [
+      { tpl: "— ¿[Cuánto] cuesta? — Cuesta [veinticinco] euros." },
+      { tpl: "— ¿Puedo [probármelo]? Los [probadores] están allí." },
+      { tpl: "— ¿Tiene una [talla] más [pequeña]?" },
+      { tpl: "— Me lo [llevo]. Pago con [tarjeta]." },
+    ],
+    quiz: [
+      { q: "« Combien ça coûte ? » :", options: ["¿Qué cuesta?", "¿Cuánto cuesta?", "¿Cómo cuesta?", "¿Cuál cuesta?"], correct: 1, explain: "« Cuánto » pour quantités et prix." },
+      { q: "« veinticinco » =", options: ["15", "25", "55", "65"], correct: 1, explain: "« veinti- » est la forme soudée pour 21–29." },
+      { q: "« Je le prends » (le plus idiomatique) :", options: ["Lo cojo", "Me lo llevo", "Lo compro todo", "Pago ahora"], correct: 1, explain: "« Me lo llevo » est l'expression standard. « Lo cojo » fonctionne aussi mais est moins courant en boutique." },
+      { q: "« Probarse » (un vêtement) :", options: ["Goûter", "Essayer", "Prouver", "Toucher"], correct: 1, explain: "« Probarse la ropa » = essayer un vêtement." },
+      { q: "« Más pequeña » :", options: ["Plus grande", "Plus petite", "Moins petite", "Très petite"], correct: 1, explain: "« Más + adjectif » = comparatif de supériorité." },
+    ],
+    memo: [
+      { es: "¿Cuánto cuesta?", fr: "Combien ça coûte ?" },
+      { es: "Cuesta veinticinco euros.", fr: "25 €." },
+      { es: "¿Puedo probármelo?", fr: "Puis-je essayer ?" },
+      { es: "¿Tiene una talla más pequeña?", fr: "Une taille plus petite ?" },
+      { es: "Es muy caro.", fr: "C'est très cher." },
+      { es: "Me lo llevo.", fr: "Je le prends." },
+      { es: "Pago con tarjeta.", fr: "Je paie par carte." },
+      { es: "¿Hay descuento?", fr: "Y a-t-il une remise ?" },
+    ],
+  },
+
+  alimentacion: {
+    label: "Alimentation", emoji: "🥘",
+    objectifs: [
+      "Nommer les repas, ingrédients et goûts",
+      "Faire ses courses au marché (mercado)",
+      "Exprimer préférences et restrictions alimentaires",
+      "Décrire un plat qu'on aime ou qu'on prépare",
+    ],
+    vocab: [
+      { title: "Les repas et habitudes", items: [
+        { es: "el desayuno", fr: "le petit-déjeuner", ctx: "Léger en Espagne" },
+        { es: "la comida / el almuerzo", fr: "le déjeuner", ctx: "≈ 14h–15h !" },
+        { es: "la merienda", fr: "le goûter", ctx: "≈ 18h" },
+        { es: "la cena", fr: "le dîner", ctx: "≈ 21h–22h !" },
+        { es: "el postre", fr: "le dessert", ctx: "Après le plat" },
+        { es: "las tapas", fr: "les tapas", ctx: "À l'apéro" },
+      ]},
+      { title: "Au marché et à table", items: [
+        { es: "Quisiera un kilo de tomates.", fr: "Je voudrais un kilo de tomates.", ctx: "Au mercado" },
+        { es: "¿Está maduro?", fr: "C'est mûr ?", ctx: "Fruits" },
+        { es: "¿Tiene pescado fresco?", fr: "Du poisson frais ?", ctx: "Demande" },
+        { es: "Soy vegetariana.", fr: "Je suis végétarienne.", ctx: "Préférence" },
+        { es: "No como carne.", fr: "Je ne mange pas de viande.", ctx: "Restriction" },
+        { es: "Soy alérgica a los frutos secos.", fr: "Allergie aux fruits à coque.", ctx: "Allergie" },
+        { es: "Me encanta / Odio.", fr: "J'adore / Je déteste.", ctx: "Goûts" },
+        { es: "¿Tienen algo sin gluten?", fr: "Quelque chose sans gluten ?", ctx: "Régime" },
+      ]},
+    ],
+    vocabTip: "🥘 <b>Astuce horaire :</b> les Espagnols mangent <b>tard</b>. Déjeuner vers 14h–15h, dîner vers 21h–22h. Entre les deux : <b>la merienda</b> (goûter, vers 18h) et surtout <b>las tapas</b> avec un verre. Le <b>jamón ibérico</b> et la <b>tortilla de patatas</b> sont incontournables.",
+    dialogue: {
+      intro: "📍 <b>En el Mercado de la Cebada, Madrid</b>",
+      A: { name: "Marie", color: "var(--rojo)" },
+      B: { name: "Frutero", color: "var(--azul)" },
+      lines: [
+        { sp: "B", es: "¡Buenos días! ¿Qué le pongo?", fr: "Bonjour ! Qu'est-ce que je vous mets ?" },
+        { sp: "A", es: "Buenos días. Quisiera un kilo de tomates, por favor.", fr: "Bonjour. Un kilo de tomates, SVP." },
+        { sp: "B", es: "¿Los quiere maduros para hoy, o más verdes?", fr: "Mûrs pour aujourd'hui ou plus verts ?" },
+        { sp: "A", es: "Maduros, son para una ensalada.", fr: "Mûrs, c'est pour une salade." },
+        { sp: "B", es: "Aquí tiene. ¿Algo más?", fr: "Voici. Autre chose ?" },
+        { sp: "A", es: "Sí, una lechuga y cuatro naranjas.", fr: "Oui, une laitue et quatre oranges." },
+        { sp: "B", es: "Las naranjas están muy dulces hoy.", fr: "Les oranges sont très sucrées aujourd'hui." },
+        { sp: "A", es: "¡Qué bien! ¿Tiene pescado fresco?", fr: "Tant mieux ! Du poisson frais ?" },
+        { sp: "B", es: "Al lado, en la pescadería. Yo solo tengo fruta y verduras.", fr: "À côté, chez le poissonnier. Moi : fruits et légumes." },
+        { sp: "A", es: "Está bien. ¿Cuánto es todo?", fr: "Très bien. Combien je vous dois ?" },
+        { sp: "B", es: "Son cinco euros con cincuenta.", fr: "5 euros 50." },
+        { sp: "A", es: "Aquí tiene. ¡Gracias y buenos días!", fr: "Voici. Merci et bonne journée !" },
+      ],
+    },
+    voicePhrases: [
+      "Quisiera un kilo de tomates, por favor.",
+      "Me encanta la fruta, pero no como carne.",
+      "¿Tienen algo sin gluten?",
+      "El desayuno es mi comida preferida.",
+    ],
+    rolePlay: "Vous achetez de quoi cuisiner : tomates, laitue, poisson, pain. Demandez si c'est frais, puis le prix total.",
+    blanks: [
+      { tpl: "— [Quisiera] un [kilo] de tomates, por favor." },
+      { tpl: "— Me encanta la [fruta], pero [no] como carne." },
+      { tpl: "— ¿[Tienen] algo sin [gluten]?" },
+      { tpl: "— ¿[Cuánto] es todo? — Son cinco [euros]." },
+    ],
+    quiz: [
+      { q: "« Petit déjeuner » :", options: ["el almuerzo", "el desayuno", "la merienda", "la cena"], correct: 1, explain: "« desayuno » = petit-déj. « almuerzo » = déjeuner (parfois)." },
+      { q: "« Je suis végétarienne » :", options: ["Soy vegetariano", "Soy vegetariana", "Estoy vegetariana", "Tengo vegetariana"], correct: 1, explain: "Ser + féminin. C'est une identité, donc « ser »." },
+      { q: "« La merienda » :", options: ["Le déjeuner", "Le goûter", "Le dîner", "Le brunch"], correct: 1, explain: "« Merienda » = goûter (vers 18h)." },
+      { q: "« Está maduro » :", options: ["C'est mûr", "C'est dur", "C'est cru", "C'est cuit"], correct: 0, explain: "« Maduro » = mûr. Utile au marché." },
+      { q: "À quelle heure dînent les Espagnols (en général) ?", options: ["18h–19h", "19h–20h", "20h–21h", "21h–22h"], correct: 3, explain: "Le dîner espagnol commence vers 21h, voire 22h en été. Choc culturel garanti pour les Français !" },
+    ],
+    memo: [
+      { es: "El desayuno / la comida / la cena", fr: "Petit-déj / déjeuner / dîner" },
+      { es: "Quisiera un kilo de...", fr: "Je voudrais un kilo de..." },
+      { es: "¿Tiene pescado fresco?", fr: "Du poisson frais ?" },
+      { es: "Soy vegetariana.", fr: "Je suis végétarienne." },
+      { es: "Soy alérgica a...", fr: "Je suis allergique à..." },
+      { es: "Me encanta / Odio.", fr: "J'adore / Je déteste." },
+      { es: "Está maduro / fresco / delicioso.", fr: "C'est mûr / frais / délicieux." },
+      { es: "¿Cuánto es todo?", fr: "Combien je vous dois ?" },
+    ],
+  },
+
+  estudiosTrabajo: {
+    label: "Études & métiers", emoji: "🎓",
+    objectifs: [
+      "Dire ce que vous faites (métier ou études)",
+      "Présenter le métier de vos parents et de vos proches",
+      "Comprendre « ¿En qué trabajas? », « ¿Qué estudias? »",
+      "Parler de vos collègues, horaires, lieu de travail",
+    ],
+    vocab: [
+      { title: "Études et écoles", items: [
+        { es: "el colegio / el instituto", fr: "l'école / le lycée", ctx: "Avant l'univ" },
+        { es: "la universidad", fr: "l'université", ctx: "Supérieur" },
+        { es: "la carrera", fr: "la formation / les études", ctx: "Filière" },
+        { es: "el grado", fr: "la licence", ctx: "Bac + 4 en Espagne" },
+        { es: "el máster", fr: "le master", ctx: "Bac + 5/6" },
+        { es: "Estoy en tercero.", fr: "Je suis en 3e année.", ctx: "Univ" },
+        { es: "Estudio medicina.", fr: "J'étudie la médecine.", ctx: "Filière" },
+      ]},
+      { title: "Métiers et travail", items: [
+        { es: "Soy profesora.", fr: "Je suis professeure.", ctx: "Pas d'article !" },
+        { es: "médico / médica", fr: "médecin", ctx: "Métier" },
+        { es: "ingeniero / ingeniera", fr: "ingénieur(e)", ctx: "Métier" },
+        { es: "abogado / abogada", fr: "avocat(e)", ctx: "Métier" },
+        { es: "arquitecto / arquitecta", fr: "architecte", ctx: "Métier" },
+        { es: "Trabajo en una oficina.", fr: "Je travaille dans un bureau.", ctx: "Lieu" },
+        { es: "Estoy jubilado / jubilada.", fr: "Je suis retraité(e).", ctx: "Parents" },
+        { es: "Estoy en el paro.", fr: "Je suis au chômage.", ctx: "Temporaire → estar" },
+      ]},
+    ],
+    vocabTip: "🎓 <b>Astuce clé :</b> en espagnol, <b>pas d'article</b> devant un métier : « <i>Soy profesora</i> » (et pas « <i>soy una profesora</i> »). Accord m/f obligatoire : profesor / profesor<b>a</b>, médico / médic<b>a</b>, ingeniero / ingenier<b>a</b>. Astuce : « <b>jubilado</b> » = retraité (oui, le mot vient bien de « jubilation » !).",
+    dialogue: {
+      intro: "📍 <b>Comida del domingo, Manuel hace conocimiento</b>",
+      A: { name: "Marie", color: "var(--rojo)" },
+      B: { name: "Manuel", color: "var(--azul)" },
+      lines: [
+        { sp: "B", es: "Entonces Marie, ¿en qué trabajas?", fr: "Alors Marie, dans quoi travailles-tu ?" },
+        { sp: "A", es: "Soy diseñadora en una empresa en París.", fr: "Je suis designer dans une entreprise à Paris." },
+        { sp: "B", es: "¡Qué interesante! ¿Y te gusta tu trabajo?", fr: "Comme c'est intéressant ! Tu aimes ton travail ?" },
+        { sp: "A", es: "Me encanta. Tengo compañeros muy simpáticos.", fr: "J'adore. J'ai des collègues très sympas." },
+        { sp: "B", es: "¿Y tus padres, a qué se dedican?", fr: "Et tes parents, qu'est-ce qu'ils font ?" },
+        { sp: "A", es: "Mi madre es profesora y mi padre es ingeniero.", fr: "Ma mère est professeure et mon père ingénieur." },
+        { sp: "B", es: "¿Tienes hermanos?", fr: "Tu as des frères et sœurs ?" },
+        { sp: "A", es: "Tengo un hermano. Estudia medicina.", fr: "J'ai un frère. Il étudie la médecine." },
+        { sp: "B", es: "¿Está en la universidad?", fr: "Il est à l'université ?" },
+        { sp: "A", es: "Sí, está en tercero, en Lyon.", fr: "Oui, en 3e année à Lyon." },
+        { sp: "B", es: "Yo estoy jubilado, era arquitecto.", fr: "Moi je suis retraité, j'étais architecte." },
+        { sp: "A", es: "¿En serio? ¡Qué profesión tan bonita!", fr: "Vraiment ? Quel beau métier !" },
+      ],
+    },
+    voicePhrases: [
+      "Soy diseñadora y trabajo en París.",
+      "Mi madre es profesora y mi padre es ingeniero.",
+      "Mi hermano estudia medicina en la universidad.",
+      "Me encanta mi trabajo, tengo compañeros simpáticos.",
+    ],
+    rolePlay: "Présentez votre situation RÉELLE : votre métier, celui de votre mère et de votre père, et ce que font vos frères/sœurs. Adaptez avec vos vraies professions.",
+    blanks: [
+      { tpl: "— [Soy] diseñadora en una [empresa] en París." },
+      { tpl: "— Mi [madre] es profesora, mi [padre] es ingeniero." },
+      { tpl: "— Mi hermano [estudia] medicina en la [universidad]." },
+      { tpl: "— ¿Te gusta tu [trabajo]? — Me encanta, [tengo] compañeros simpáticos." },
+    ],
+    quiz: [
+      { q: "« Je suis professeure » :", options: ["Soy una profesora", "Soy profesora", "Soy la profesora", "Estoy profesora"], correct: 1, explain: "Pas d'article devant un métier !" },
+      { q: "« ¿En qué trabajas? » demande :", options: ["Ton horaire", "Dans quoi tu travailles (métier)", "Ton salaire", "Ton entreprise"], correct: 1, explain: "LA question pour le métier en espagnol." },
+      { q: "« Estoy en tercero » :", options: ["Je suis le n°3", "Je suis en 3e année", "J'ai 3 ans", "Ça fait 3 ans"], correct: 1, explain: "« En + ordinal » = être en X année (études)." },
+      { q: "« Jubilado » =", options: ["Marié", "Retraité", "Au chômage", "Indépendant"], correct: 1, explain: "« Jubilado » = retraité (même racine que « jubilation » : c'est l'idée du bonheur après le travail !)." },
+      { q: "Pourquoi « ESTOY en el paro » et pas « SOY » ?", options: ["Pour faire plus poli", "Parce que c'est temporaire (estar)", "Parce que c'est obligatoire", "Parce que c'est familier"], correct: 1, explain: "Ser = identité permanente, estar = état temporaire. Le chômage est passager." },
+    ],
+    memo: [
+      { es: "Soy ___ (diseñadora, profesora...)", fr: "Je suis ___" },
+      { es: "Trabajo como ___ en una empresa.", fr: "Je travaille comme ___" },
+      { es: "Mi madre es ___, mi padre es ___.", fr: "Ma mère / mon père est ___" },
+      { es: "Mi hermano estudia ___.", fr: "Mon frère étudie ___" },
+      { es: "Estoy en ___ año de universidad.", fr: "Je suis en ___ année" },
+      { es: "¿Te gusta tu trabajo?", fr: "Tu aimes ton travail ?" },
+      { es: "Estoy jubilado/a.", fr: "Je suis retraité(e)." },
+      { es: "Estoy en el paro.", fr: "Je suis au chômage." },
+    ],
+  },
+
+  viaje: {
+    label: "Voyage", emoji: "✈️",
+    objectifs: [
+      "Acheter un billet de train, de bus ou d'avion",
+      "Comprendre les horaires et les retards",
+      "Réserver une chambre d'hôtel",
+      "Demander des recommandations touristiques",
+    ],
+    vocab: [
+      { title: "Transports et billets", items: [
+        { es: "el avión", fr: "l'avion", ctx: "Voyage" },
+        { es: "el tren / el AVE", fr: "le train / TGV espagnol", ctx: "AVE = Alta Velocidad" },
+        { es: "el autobús", fr: "le bus", ctx: "Transport" },
+        { es: "el taxi", fr: "le taxi", ctx: "Transport" },
+        { es: "el billete", fr: "le billet", ctx: "Espagne (LatAm : boleto)" },
+        { es: "ida y vuelta / solo ida", fr: "aller-retour / aller simple", ctx: "Type" },
+        { es: "la salida / la llegada", fr: "le départ / l'arrivée", ctx: "Horaire" },
+        { es: "Está retrasado.", fr: "C'est en retard.", ctx: "Annonce" },
+      ]},
+      { title: "Hôtel et tourisme", items: [
+        { es: "¿Tienen habitaciones libres?", fr: "Des chambres libres ?", ctx: "Hôtel" },
+        { es: "una habitación doble / individual", fr: "chambre double / simple", ctx: "Type" },
+        { es: "con desayuno incluido", fr: "petit-déj inclus", ctx: "Forfait" },
+        { es: "¿Puede recomendarme un sitio?", fr: "Un lieu à recommander ?", ctx: "Touriste" },
+        { es: "el castillo", fr: "le château", ctx: "Visite" },
+        { es: "la iglesia / la catedral", fr: "l'église / la cathédrale", ctx: "Visite" },
+        { es: "el mirador", fr: "le belvédère", ctx: "Vue" },
+        { es: "¿A qué hora abre / cierra?", fr: "Ça ouvre / ferme à quelle heure ?", ctx: "Pratique" },
+      ]},
+    ],
+    vocabTip: "✈️ <b>Le saviez-vous :</b> l'<b>AVE</b> (Alta Velocidad Española) est le TGV espagnol. Madrid–Barcelone en 2h30, Madrid–Séville en 2h30. En Espagne on dit <b>billete</b>, en Amérique latine <b>boleto</b> ou <b>pasaje</b>.",
+    dialogue: {
+      intro: "📍 <b>En la estación de Atocha, Madrid</b>",
+      A: { name: "Marie", color: "var(--rojo)" },
+      B: { name: "Taquillera", color: "var(--azul)" },
+      lines: [
+        { sp: "A", es: "Buenos días. Quisiera un billete para Sevilla, por favor.", fr: "Bonjour. Un billet pour Séville, SVP." },
+        { sp: "B", es: "¿Para cuándo?", fr: "Pour quand ?" },
+        { sp: "A", es: "Para mañana por la mañana.", fr: "Pour demain matin." },
+        { sp: "B", es: "¿Ida y vuelta o solo ida?", fr: "Aller-retour ou aller simple ?" },
+        { sp: "A", es: "Ida y vuelta, por favor.", fr: "Aller-retour, SVP." },
+        { sp: "B", es: "Hay un AVE a las ocho y media y otro a las diez.", fr: "Il y a un AVE à 8h30 et un autre à 10h." },
+        { sp: "A", es: "¿El de las diez a qué hora llega a Sevilla?", fr: "Celui de 10h arrive à quelle heure à Séville ?" },
+        { sp: "B", es: "Llega a las doce y media.", fr: "Il arrive à 12h30." },
+        { sp: "A", es: "Bien, el de las diez. Clase turista.", fr: "Bien, celui de 10h. Seconde classe." },
+        { sp: "B", es: "Son setenta y ocho euros.", fr: "78 euros." },
+        { sp: "A", es: "Pago con tarjeta. ¿Y cuál es el andén?", fr: "Je paie par carte. Quel quai ?" },
+        { sp: "B", es: "Andén tres. ¡Buen viaje!", fr: "Quai 3. Bon voyage !" },
+      ],
+    },
+    voicePhrases: [
+      "Quisiera un billete para Sevilla, ida y vuelta.",
+      "¿A qué hora sale el tren?",
+      "¿Puede recomendarme un sitio para visitar?",
+      "¿Está retrasado el vuelo?",
+    ],
+    rolePlay: "Vous êtes à la gare et voulez aller à Barcelone. Demandez un aller-retour pour demain, choisissez entre deux horaires, et payez par carte.",
+    blanks: [
+      { tpl: "— Quisiera un [billete] para Sevilla, [ida] y vuelta." },
+      { tpl: "— ¿[A] qué hora sale el [tren]?" },
+      { tpl: "— ¿[Primera] o [segunda] clase?" },
+      { tpl: "— ¿Puede [recomendarme] un sitio para [visitar]?" },
+    ],
+    quiz: [
+      { q: "« Billet » en Espagne :", options: ["el ticket", "el billete", "el pasaje", "el boleto"], correct: 1, explain: "« Billete » en Espagne. En Amérique latine on dit plutôt « boleto » ou « pasaje »." },
+      { q: "« Ida y vuelta » :", options: ["Aller simple", "Aller-retour", "Demi-tour", "Trajet rapide"], correct: 1, explain: "Inverse : « solo ida »." },
+      { q: "« El autobús » :", options: ["Voiture", "Bus", "Taxi", "Train"], correct: 1, explain: "Souvent raccourci en « el bus » à l'oral." },
+      { q: "« El vuelo está retrasado » :", options: ["Annulé", "En retard", "Complet", "En avance"], correct: 1, explain: "« Retrasado » = en retard. « Cancelado » = annulé." },
+      { q: "« AVE » est :", options: ["Un oiseau", "Le TGV espagnol", "Un avion", "Un aéroport"], correct: 1, explain: "AVE = Alta Velocidad Española. C'est aussi le mot pour « oiseau » en espagnol — jeu de mot voulu !" },
+    ],
+    memo: [
+      { es: "Quisiera un billete para ___.", fr: "Je voudrais un billet pour ___" },
+      { es: "Ida y vuelta / solo ida.", fr: "Aller-retour / aller simple." },
+      { es: "¿A qué hora sale / llega?", fr: "Ça part / arrive à quelle heure ?" },
+      { es: "El tren / el avión / el autobús.", fr: "Train / avion / bus." },
+      { es: "Está retrasado.", fr: "C'est en retard." },
+      { es: "¿Tienen habitaciones libres?", fr: "Des chambres libres ?" },
+      { es: "Una habitación doble, por favor.", fr: "Une chambre double, SVP." },
+      { es: "¿Puede recomendarme?", fr: "Pouvez-vous me recommander ?" },
+    ],
+  },
+};
+
+let currentTab = 0;
+let currentThemeId = "presentaciones";
+const visited = new Set([0]);
+const quizAnswers = {};
+
+let esVoice = null;
+let savedVoiceURI = null;
+try { savedVoiceURI = localStorage.getItem("esVoiceURI"); } catch(_) {}
+
+function loadVoices() {
+  const voices = speechSynthesis.getVoices();
+  const esVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith("es"));
+  // Privilégier es-ES en haut de la liste, puis le reste
+  esVoices.sort((a, b) => {
+    const ae = a.lang === "es-ES" ? 0 : 1;
+    const be = b.lang === "es-ES" ? 0 : 1;
+    if (ae !== be) return ae - be;
+    return a.name.localeCompare(b.name);
+  });
+
+  const picker = document.getElementById("voicePicker");
+  if (picker) {
+    if (esVoices.length === 0) {
+      picker.innerHTML = '<option>Aucune voix espagnole installée</option>';
+      picker.disabled = true;
+    } else {
+      picker.innerHTML = esVoices.map(v => {
+        const label = `${v.name} — ${v.lang}${v.default ? " ★" : ""}`;
+        return `<option value="${v.voiceURI}">${label}</option>`;
+      }).join("");
+      picker.disabled = false;
+      const chosen = (savedVoiceURI && esVoices.find(v => v.voiceURI === savedVoiceURI))
+        || esVoices.find(v => v.lang === "es-ES")
+        || esVoices[0];
+      esVoice = chosen;
+      picker.value = chosen.voiceURI;
+    }
+  } else {
+    esVoice = esVoices.find(v => v.lang === "es-ES") || esVoices[0] || null;
+  }
+
+  if (!esVoice && voices.length > 0) document.getElementById("noVoice").classList.remove("hidden");
+}
+if ("speechSynthesis" in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+
+function setupVoicePicker() {
+  const picker = document.getElementById("voicePicker");
+  if (picker) {
+    picker.addEventListener("change", () => {
+      const voices = speechSynthesis.getVoices();
+      const chosen = voices.find(v => v.voiceURI === picker.value);
+      if (chosen) {
+        esVoice = chosen;
+        try { localStorage.setItem("esVoiceURI", picker.value); } catch(_) {}
+        // Aperçu immédiat
+        speak("Hola, soy tu nueva voz. ¿Te gusta?");
+      }
+    });
+  }
+  const testBtn = document.getElementById("voiceTestBtn");
+  if (testBtn) {
+    testBtn.addEventListener("click", () => {
+      speak("Hola, soy tu voz para esta lección. ¿Qué tal?");
+    });
+  }
+}
+function speak(text, onEnd) {
+  if (!("speechSynthesis" in window)) { onEnd && onEnd(); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  if (esVoice) u.voice = esVoice;
+  u.lang = "es-ES"; u.rate = 0.9; u.pitch = 1;
+  u.onend = () => onEnd && onEnd();
+  u.onerror = () => onEnd && onEnd();
+  speechSynthesis.speak(u);
+}
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const hasSR = !!SR;
+if (!hasSR) document.getElementById("noSpeechRec").classList.remove("hidden");
+
+let recogActive = null;
+function listen(targetText, onResult) {
+  if (!hasSR) { onResult({ error: "not_supported" }); return; }
+  if (recogActive) { recogActive.abort(); recogActive = null; }
+  const rec = new SR();
+  rec.lang = "es-ES"; rec.interimResults = false; rec.maxAlternatives = 3; rec.continuous = false;
+  recogActive = rec;
+  let finished = false;
+  rec.onresult = (e) => {
+    finished = true;
+    const alternatives = Array.from(e.results[0]).map(a => a.transcript);
+    const best = pickBestAlternative(alternatives, targetText);
+    onResult({ heard: best.text, score: best.score, alternatives });
+  };
+  rec.onerror = (e) => { finished = true; onResult({ error: e.error }); };
+  rec.onend = () => { recogActive = null; if (!finished) onResult({ error: "no_speech" }); };
+  try { rec.start(); } catch (_) { onResult({ error: "start_failed" }); }
+  return rec;
+}
+
+function normalize(s) {
+  return (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .replace(/[¿¡]/g, "").replace(/[^a-z0-9ñ\s]/g, " ").replace(/\s+/g, " ").trim();
+}
+function similarity(a, b) {
+  const A = normalize(a), B = normalize(b);
+  if (!A || !B) return 0;
+  if (A === B) return 1;
+  const m = A.length, n = B.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      dp[i][j] = A[i-1] === B[j-1] ? dp[i-1][j-1] : 1 + Math.min(dp[i-1][j-1], dp[i-1][j], dp[i][j-1]);
+    }
+  }
+  return 1 - dp[m][n] / Math.max(m, n);
+}
+function pickBestAlternative(alts, target) {
+  let best = { text: alts[0] || "", score: 0 };
+  for (const a of alts) {
+    const s = similarity(a, target);
+    if (s > best.score) best = { text: a, score: s };
+  }
+  return best;
+}
+function scoreToClass(s) { return s >= 0.78 ? "good" : s >= 0.55 ? "close" : "bad"; }
+function scoreToLabel(s) { return s >= 0.78 ? "✓ Bonne prononciation" : s >= 0.55 ? "≈ Presque ! Réessayez en articulant." : "✗ Difficile à reconnaître. Réessayez."; }
+
+const playIcon = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+const micIcon = '<svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>';
+const skipIcon = '<svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zm10 0V6h-2v12h2z"/></svg>';
+
+function theme() { return themes[currentThemeId]; }
+
+function phraseRow(p) {
+  const safe = p.es.replace(/"/g, "&quot;");
+  return `<div class="phrase" data-target="${safe}">
+    <div class="es">${p.es}</div>
+    <button class="icon-btn play-btn" data-action="speak" data-text="${safe}" aria-label="Écouter">${playIcon}</button>
+    ${hasSR ? `<button class="icon-btn mic-btn" data-action="listen" data-text="${safe}" aria-label="Dire">${micIcon}</button>` : ""}
+    <div><div class="fr">${p.fr}</div><div class="context">${p.ctx}</div></div>
+  </div>`;
+}
+function renderPhrases(targetId, list) {
+  const target = document.getElementById(targetId);
+  if (!target) return;
+  target.innerHTML = list.map(phraseRow).join("");
+}
+
+function renderTabs() {
+  document.getElementById("tabs").innerHTML = tabs.map(t => `
+    <button class="tab ${t.id === currentTab ? 'active' : ''} ${visited.has(t.id) && t.id !== currentTab ? 'done' : ''}" data-tab="${t.id}">
+      <span class="tab-num">${t.id}</span>${t.short}
+    </button>`).join("");
+}
+
+function renderThemeBadge() {
+  const t = theme();
+  document.getElementById("themeBadge").innerHTML = `<span class="em">${t.emoji}</span><span>Thème : ${t.label}</span>`;
+}
+
+function renderLocalPickers() {
+  const html = `<span class="label">Changer de thème</span>` + Object.entries(themes).map(([id, t]) => `
+    <button class="local-theme-btn ${id === currentThemeId ? 'active' : ''}" data-theme="${id}">
+      <span>${t.emoji}</span><span>${t.label}</span>
+    </button>`).join("");
+  document.querySelectorAll(".local-theme-picker[data-local-picker]").forEach(el => { el.innerHTML = html; });
+}
+
+function renderObjectifs() {
+  const t = theme();
+  document.getElementById("objectifsContent").innerHTML = `
+    <p>Thème : <b>${t.emoji} ${t.label}</b>. À la fin de cette leçon de 30 minutes, vous saurez :</p>
+    <ul style="margin: 10px 0 10px 22px;">${t.objectifs.map(o => `<li style="margin-bottom: 4px;">${o}</li>`).join("")}</ul>`;
+}
+
+function renderVocab() {
+  const t = theme();
+  document.getElementById("vocabContainer").innerHTML = t.vocab.map((g, i) => `<h3>${g.title}</h3><div class="phrase-grid" id="vocab-grid-${i}"></div>`).join("");
+  t.vocab.forEach((g, i) => renderPhrases(`vocab-grid-${i}`, g.items));
+  document.getElementById("vocabTip").innerHTML = t.vocabTip;
+}
+
+function renderSounds() {
+  document.getElementById("soundGrid").innerHTML = sounds.map(s => `
+    <div class="sound-card" data-action="speak" data-text="${s.sample}">
+      <div class="sym">${s.sym}</div><div class="ipa">${s.ipa}</div>
+      <div class="ex">${s.ex}</div><div class="hint">${s.hint}</div>
+    </div>`).join("");
+}
+
+function renderDrills() {
+  document.getElementById("drillList").innerHTML = drills.map((d, i) => `
+    <li data-target="${d.replace(/"/g, "&quot;")}">
+      <button class="icon-btn play-btn" data-action="speak" data-text="${d.replace(/"/g, "&quot;")}" aria-label="Écouter">${playIcon}</button>
+      ${hasSR ? `<button class="icon-btn mic-btn" data-action="listen" data-text="${d.replace(/"/g, "&quot;")}" aria-label="Dire">${micIcon}</button>` : ""}
+      <span class="phrase-text">${d}</span>
+      <div class="check" data-toggle="check"></div>
+    </li>`).join("");
+}
+
+function renderVoiceList() {
+  const t = theme();
+  document.getElementById("voiceList").innerHTML = t.voicePhrases.map((p, i) => `
+    <li data-target="${p.replace(/"/g, "&quot;")}">
+      <button class="icon-btn play-btn" data-action="speak" data-text="${p.replace(/"/g, "&quot;")}" aria-label="Écouter">${playIcon}</button>
+      ${hasSR ? `<button class="icon-btn mic-btn" data-action="listen" data-text="${p.replace(/"/g, "&quot;")}" aria-label="Dire">${micIcon}</button>` : ""}
+      <span class="phrase-text">${p}</span>
+      <div class="check" data-toggle="check"></div>
+    </li>`).join("");
+}
+
+function renderDialogue() {
+  const t = theme();
+  document.getElementById("dialogueIntro").innerHTML = `${t.dialogue.intro} — cliquez sur une réplique pour révéler la traduction.`;
+  const d = t.dialogue;
+  document.getElementById("roleA").textContent = d.A.name;
+  document.getElementById("roleB").textContent = d.B.name;
+  document.getElementById("dialogue").innerHTML = d.lines.map((l, i) => {
+    const meta = l.sp === "A" ? d.A : d.B;
+    return `<div class="turn passive" data-i="${i}" data-sp="${l.sp}">
+      <div class="avatar" style="background:${meta.color};">${meta.name[0]}</div>
+      <div class="content">
+        <div class="speaker">${meta.name}</div>
+        <div class="es">${l.es}</div>
+        <div class="fr">→ ${l.fr}</div>
+        <div class="user-transcript" style="display:none;"></div>
+      </div>
+      <div class="actions">
+        <button class="icon-btn play-btn" data-action="speak" data-text="${l.es.replace(/"/g, "&quot;")}" aria-label="Écouter">${playIcon}</button>
+      </div>
+    </div>`;
+  }).join("");
+  resetInteractiveDialogue();
+}
+
+function renderBlanks() {
+  const t = theme();
+  document.getElementById("blanksContainer").innerHTML = t.blanks.map(b => {
+    const html = b.tpl.replace(/\[([^\]]+)\]/g, (_, ans) => `<input type="text" data-answer="${ans.toLowerCase()}" placeholder="?">`);
+    return `<div class="fill-blank">${html}</div>`;
+  }).join("");
+  document.getElementById("blanksResult").textContent = "";
+}
+
+function renderRolePlay() {
+  document.getElementById("rolePlayPrompt").innerHTML = `<p>${theme().rolePlay}</p>`;
+}
+
+function renderQuiz() {
+  const t = theme();
+  document.getElementById("quizContainer").innerHTML = t.quiz.map((q, i) => `
+    <div class="quiz-q" data-q="${i}">
+      <div class="q-text"><span class="q-num">${i+1}</span>${q.q}</div>
+      <div class="options">${q.options.map((o, j) => `<div class="opt" data-q="${i}" data-opt="${j}">${o}</div>`).join("")}</div>
+      <div class="feedback hide">💡 ${q.explain}</div>
+    </div>`).join("");
+  document.getElementById("quizResult").classList.remove("show");
+  document.getElementById("quizResult").innerHTML = "";
+  document.getElementById("submitQuiz").disabled = false;
+  document.getElementById("submitQuiz").style.opacity = 1;
+  for (const k in quizAnswers) delete quizAnswers[k];
+}
+
+function renderMemo() {
+  document.getElementById("memoGrid").innerHTML = theme().memo.map((m, i) => `
+    <div class="memo-card" data-action="speak" data-text="${m.es.replace(/_/g, "...").replace(/"/g, "&quot;")}">
+      <div class="num">${i+1}</div><div class="es">${m.es}</div><div class="fr">${m.fr}</div>
+    </div>`).join("");
+}
+
+function renderAll() {
+  renderTabs();
+  renderThemeBadge();
+  renderLocalPickers();
+  renderObjectifs();
+  renderPhrases("grid-salutations", salutations);
+  renderVocab();
+  renderSounds();
+  renderDrills();
+  renderDialogue();
+  renderVoiceList();
+  renderRolePlay();
+  renderBlanks();
+  renderQuiz();
+  renderMemo();
+}
+
+function updateProgress() {
+  const pct = (visited.size / tabs.length) * 100;
+  document.getElementById("progressFill").style.width = pct + "%";
+  document.getElementById("progressText").textContent = `Progression : ${visited.size} / ${tabs.length} modules`;
+}
+
+function showCard(idx) {
+  document.querySelectorAll(".card").forEach(c => c.classList.remove("active"));
+  document.querySelector(`.card[data-card="${idx}"]`).classList.add("active");
+  currentTab = idx;
+  visited.add(idx);
+  renderTabs();
+  updateProgress();
+  document.getElementById("prevBtn").disabled = idx === 0;
+  document.getElementById("nextBtn").disabled = idx === tabs.length - 1;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (idx !== 4) stopInteractive();
+}
+
+function navigate(dir) {
+  const next = currentTab + dir;
+  if (next >= 0 && next < tabs.length) showCard(next);
+}
+
+function switchTheme(id) {
+  if (id === currentThemeId) return;
+  currentThemeId = id;
+  stopInteractive();
+  renderAll();
+  showCard(currentTab);
+}
+
+function showTranscript(row, target, result) {
+  let t = row.querySelector(".transcript");
+  if (!t) { t = document.createElement("div"); t.className = "transcript"; row.appendChild(t); }
+  t.classList.remove("good", "close", "bad");
+  if (result.error) {
+    t.classList.add("bad");
+    const msg = {"not_supported":"Reconnaissance non supportée.","no_speech":"Pas de son détecté.","not-allowed":"Micro non autorisé.","audio-capture":"Micro indisponible."}[result.error] || "Erreur : " + result.error;
+    t.innerHTML = `🎙 ${msg}`;
+    return;
+  }
+  t.classList.add(scoreToClass(result.score));
+  t.innerHTML = `🎙 Vous avez dit : <b>« ${result.heard} »</b><br>${scoreToLabel(result.score)} <span style="opacity:.6;font-size:11px;">(${Math.round(result.score * 100)}%)</span>`;
+}
+
+function startListen(btn) {
+  if (!hasSR) return;
+  const row = btn.closest(".phrase, li");
+  const target = btn.dataset.text;
+  btn.classList.add("listening");
+  btn.disabled = true;
+  speechSynthesis.cancel();
+  listen(target, (result) => {
+    btn.classList.remove("listening");
+    btn.disabled = false;
+    if (row) showTranscript(row, target, result);
+    if (result.score >= 0.78) {
+      const chk = row && row.querySelector(".check");
+      if (chk) chk.classList.add("done");
+    }
+  });
+}
+
+let dialogueMode = "passive";
+let myRole = null;
+let dialogueIdx = 0;
+let dialogueRunning = false;
+
+function setDialogueMode(m) {
+  dialogueMode = m;
+  document.querySelectorAll(".role-btn[data-mode]").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
+  document.getElementById("rolePicker").style.display = m === "interactive" ? "flex" : "none";
+  document.getElementById("dialogueRun").disabled = m === "interactive" && !myRole;
+  if (m === "passive") stopInteractive();
+}
+function setRole(r) {
+  myRole = r;
+  document.getElementById("roleA").classList.toggle("active", r === "A");
+  document.getElementById("roleB").classList.toggle("active", r === "B");
+  document.getElementById("dialogueRun").disabled = false;
+}
+function resetInteractiveDialogue() {
+  dialogueIdx = 0; dialogueRunning = false;
+  document.querySelectorAll("#dialogue .turn").forEach(t => {
+    t.classList.remove("active-line", "user-line", "success", "almost", "miss");
+    const u = t.querySelector(".user-transcript");
+    if (u) { u.style.display = "none"; u.textContent = ""; }
+  });
+  document.getElementById("interactiveStatus").classList.remove("show");
+  const runBtn = document.getElementById("dialogueRun");
+  runBtn.innerHTML = "▶ Commencer";
+  runBtn.classList.remove("stop");
+}
+function stopInteractive() {
+  dialogueRunning = false;
+  if (recogActive) { try { recogActive.abort(); } catch(_){} recogActive = null; }
+  speechSynthesis.cancel();
+  resetInteractiveDialogue();
+}
+function toggleInteractive() {
+  if (dialogueMode !== "interactive") { setDialogueMode("interactive"); return; }
+  if (!myRole) { alert("Choisissez d'abord un rôle (A ou B)."); return; }
+  if (dialogueRunning) { stopInteractive(); return; }
+  startInteractive();
+}
+function startInteractive() {
+  dialogueRunning = true; dialogueIdx = 0;
+  const runBtn = document.getElementById("dialogueRun");
+  runBtn.innerHTML = "■ Arrêter"; runBtn.classList.add("stop");
+  document.getElementById("interactiveStatus").classList.add("show");
+  document.querySelectorAll("#dialogue .turn").forEach(t => {
+    t.classList.remove("passive", "active-line", "user-line", "success", "almost", "miss");
+    if (t.dataset.sp === myRole) t.classList.add("user-line");
+  });
+  document.querySelectorAll("#dialogue .turn").forEach(t => t.classList.add("revealed"));
+  nextInteractiveStep();
+}
+function nextInteractiveStep() {
+  if (!dialogueRunning) return;
+  const lines = theme().dialogue.lines;
+  if (dialogueIdx >= lines.length) {
+    document.getElementById("statusStep").textContent = "Dialogue terminé !";
+    document.getElementById("statusInstr").textContent = "🎉 ¡Bravo! Cliquez « ▶ Commencer » pour recommencer.";
+    document.getElementById("statusInstr").classList.remove("your-turn");
+    dialogueRunning = false;
+    const runBtn = document.getElementById("dialogueRun");
+    runBtn.innerHTML = "▶ Recommencer"; runBtn.classList.remove("stop");
+    return;
+  }
+  document.querySelectorAll("#dialogue .turn").forEach(t => t.classList.remove("active-line"));
+  const currentEl = document.querySelector(`#dialogue .turn[data-i="${dialogueIdx}"]`);
+  currentEl.classList.add("active-line");
+  currentEl.scrollIntoView({ behavior: "smooth", block: "center" });
+  const line = lines[dialogueIdx];
+  const status = document.getElementById("statusStep");
+  const instr = document.getElementById("statusInstr");
+  status.textContent = `Réplique ${dialogueIdx + 1} / ${lines.length}`;
+  if (line.sp === myRole) {
+    instr.classList.add("your-turn");
+    instr.textContent = `🎙 À vous : « ${line.es} »`;
+    if (!hasSR) { instr.textContent += " — (pas de mic, cliquez ⏭ pour avancer)"; ensureSkipButton(currentEl); return; }
+    setTimeout(() => {
+      if (!dialogueRunning) return;
+      listen(line.es, (result) => {
+        const userTranscriptEl = currentEl.querySelector(".user-transcript");
+        userTranscriptEl.style.display = "block";
+        currentEl.classList.remove("success", "almost", "miss");
+        if (result.error) {
+          userTranscriptEl.textContent = `🎙 ${result.error === "no_speech" ? "(pas de son détecté)" : "(erreur micro)"}`;
+          currentEl.classList.add("miss");
+          ensureSkipButton(currentEl, true);
+        } else {
+          userTranscriptEl.innerHTML = `🎙 Vous : <i>« ${result.heard} »</i> (${Math.round(result.score * 100)}%)`;
+          const cls = scoreToClass(result.score);
+          currentEl.classList.add(cls === "good" ? "success" : cls === "close" ? "almost" : "miss");
+          if (cls === "good") setTimeout(() => { if (dialogueRunning) { dialogueIdx++; nextInteractiveStep(); } }, 700);
+          else ensureSkipButton(currentEl, true);
+        }
+      });
+    }, 400);
+  } else {
+    instr.classList.remove("your-turn");
+    instr.textContent = `🔊 Écoutez votre partenaire...`;
+    speak(line.es, () => {
+      if (!dialogueRunning) return;
+      setTimeout(() => { if (dialogueRunning) { dialogueIdx++; nextInteractiveStep(); } }, 500);
+    });
+  }
+}
+function ensureSkipButton(turnEl, withRetry) {
+  const actions = turnEl.querySelector(".actions");
+  if (!actions || actions.querySelector(".skip-btn")) return;
+  if (withRetry && hasSR) {
+    const retry = document.createElement("button");
+    retry.className = "icon-btn mic-btn";
+    retry.title = "Réessayer"; retry.innerHTML = micIcon;
+    retry.onclick = (e) => { e.stopPropagation(); retry.remove(); const sk = actions.querySelector(".skip-btn"); if (sk) sk.remove(); nextInteractiveStep(); };
+    actions.appendChild(retry);
+  }
+  const skip = document.createElement("button");
+  skip.className = "icon-btn skip-btn";
+  skip.style.background = "var(--gris)";
+  skip.title = "Passer à la suite"; skip.innerHTML = skipIcon;
+  skip.onclick = (e) => { e.stopPropagation(); actions.querySelectorAll(".skip-btn, .mic-btn").forEach(b => { if (b.title === "Réessayer" || b.title === "Passer à la suite") b.remove(); }); dialogueIdx++; nextInteractiveStep(); };
+  actions.appendChild(skip);
+}
+
+function checkBlanks() {
+  const inputs = document.querySelectorAll("#blanksContainer input");
+  let correct = 0;
+  inputs.forEach(inp => {
+    const ans = (inp.dataset.answer || "").toLowerCase().trim();
+    const val = normalize(inp.value);
+    const target = normalize(ans);
+    inp.classList.remove("correct", "wrong");
+    if (val === target) { inp.classList.add("correct"); correct++; }
+    else { inp.classList.add("wrong"); inp.title = "Bonne réponse : " + ans; }
+  });
+  document.getElementById("blanksResult").textContent = `${correct} / ${inputs.length}`;
+}
+
+function markRolePlay(btn) {
+  btn.style.background = "var(--succes)"; btn.textContent = "✓ ¡Bravo!"; btn.disabled = true;
+}
+
+function submitQuiz() {
+  const quiz = theme().quiz;
+  let score = 0;
+  quiz.forEach((q, i) => {
+    const card = document.querySelector(`.quiz-q[data-q="${i}"]`);
+    const selected = quizAnswers[i];
+    const opts = card.querySelectorAll(".opt");
+    opts.forEach((o, j) => {
+      if (j === q.correct) o.classList.add("correct-answer");
+      else if (j === selected) o.classList.add("wrong-answer");
+    });
+    if (selected !== undefined) {
+      card.classList.add("answered", selected === q.correct ? "correct" : "wrong");
+      card.querySelector(".feedback").classList.remove("hide");
+      card.querySelector(".feedback").classList.add("show");
+      if (selected === q.correct) score++;
+    } else card.classList.add("answered", "wrong");
+  });
+  const result = document.getElementById("quizResult");
+  let verdict, advice, emoji;
+  if (score === 5) { verdict = "¡Excelente!"; emoji = "🏆"; advice = "Vous maîtrisez. Essayez un autre thème."; }
+  else if (score >= 3) { verdict = "Buena base"; emoji = "👍"; advice = "Refaites les exercices 2 et 3 demain."; }
+  else { verdict = "À consolider"; emoji = "💪"; advice = "Reprenez les modules 2 et 4."; }
+  result.innerHTML = `<div style="font-size:42px;">${emoji}</div><div class="score">${score} / 5</div><div class="verdict">${verdict}</div><div class="advice">${advice}</div>`;
+  result.classList.add("show");
+  document.getElementById("submitQuiz").disabled = true;
+  document.getElementById("submitQuiz").style.opacity = ".5";
+}
+
+document.body.addEventListener("click", (e) => {
+  const themeBtn = e.target.closest(".local-theme-btn[data-theme]");
+  if (themeBtn) { switchTheme(themeBtn.dataset.theme); return; }
+  const tab = e.target.closest(".tab[data-tab]");
+  if (tab) { showCard(+tab.dataset.tab); return; }
+  const playBtn = e.target.closest('[data-action="speak"]');
+  if (playBtn) { e.stopPropagation(); speak(playBtn.dataset.text); return; }
+  const micBtn = e.target.closest('[data-action="listen"]');
+  if (micBtn) { e.stopPropagation(); startListen(micBtn); return; }
+  const modeBtn = e.target.closest(".role-btn[data-mode]");
+  if (modeBtn) { setDialogueMode(modeBtn.dataset.mode); return; }
+  if (e.target.closest("#roleA")) { setRole("A"); return; }
+  if (e.target.closest("#roleB")) { setRole("B"); return; }
+  if (e.target.closest("#dialogueRun")) { toggleInteractive(); return; }
+  const turn = e.target.closest("#dialogue .turn.passive");
+  if (turn) { turn.classList.toggle("revealed"); return; }
+  const chk = e.target.closest('.check[data-toggle="check"]');
+  if (chk) { chk.classList.toggle("done"); return; }
+  const opt = e.target.closest(".opt");
+  if (opt && !opt.closest(".answered")) {
+    const qIdx = +opt.dataset.q;
+    const oIdx = +opt.dataset.opt;
+    const card = opt.closest(".quiz-q");
+    card.querySelectorAll(".opt").forEach(o => o.classList.remove("selected"));
+    opt.classList.add("selected");
+    quizAnswers[qIdx] = oIdx;
+  }
+});
+
+renderAll();
+showCard(0);
+setupVoicePicker();
+</script>
+</body>
+</html>

@@ -1,0 +1,2321 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portugais Interactif (A1/A2)</title>
+<style>
+  :root {
+    --azul: #1a5490;
+    --azul-clair: #4a8cc7;
+    --azul-pale: #e8f1f9;
+    --or: #d4a017;
+    --rouge: #c8102e;
+    --vert: #006847;
+    --crème: #fdf8ee;
+    --texte: #1a2332;
+    --gris: #6b7280;
+    --gris-clair: #e5e7eb;
+    --succès: #10b981;
+    --erreur: #ef4444;
+    --warn: #f59e0b;
+    --ombre: 0 4px 12px rgba(26,84,144,.08);
+    --ombre-fort: 0 8px 28px rgba(26,84,144,.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", sans-serif;
+    background: linear-gradient(135deg, var(--crème) 0%, #fff 50%, var(--azul-pale) 100%);
+    min-height: 100vh;
+    color: var(--texte);
+    line-height: 1.6;
+    padding: 20px;
+  }
+
+  .app { max-width: 920px; margin: 0 auto; }
+
+  header {
+    background: linear-gradient(135deg, var(--azul) 0%, var(--azul-clair) 100%);
+    color: white;
+    border-radius: 20px;
+    padding: 26px 32px;
+    margin-bottom: 20px;
+    box-shadow: var(--ombre-fort);
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(255,255,255,.08) 0, transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(255,255,255,.06) 0, transparent 40%);
+    pointer-events: none;
+  }
+  header .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; position: relative; flex-wrap: wrap; }
+  header h1 { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+  header .sub { opacity: .9; font-size: 13px; }
+
+  .theme-badge {
+    background: rgba(255,255,255,.15);
+    border: 1.5px solid rgba(255,255,255,.3);
+    border-radius: 20px;
+    padding: 7px 14px;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+    white-space: nowrap;
+  }
+  .theme-badge .em { font-size: 16px; }
+
+  /* Sélecteur de thème CONTEXTUEL (au sein des modules) */
+  .local-theme-picker {
+    display: flex; gap: 6px; flex-wrap: wrap;
+    background: var(--azul-pale);
+    padding: 6px 8px;
+    border-radius: 12px;
+    margin: 6px 0 16px;
+    align-items: center;
+    border: 1px dashed var(--azul-clair);
+  }
+  .local-theme-picker .label {
+    font-size: 12px; color: var(--gris);
+    padding: 0 4px 0 6px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+  .local-theme-btn {
+    background: white;
+    border: 1.5px solid transparent;
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    color: var(--azul);
+    transition: all .2s;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .local-theme-btn:hover { border-color: var(--azul-clair); transform: translateY(-1px); }
+  .local-theme-btn.active {
+    background: var(--azul);
+    color: white;
+    border-color: var(--azul);
+    box-shadow: 0 2px 6px rgba(26,84,144,.25);
+  }
+  .local-theme-btn.active:hover { transform: none; }
+
+  .progress-bar {
+    margin-top: 14px;
+    background: rgba(255,255,255,.2);
+    border-radius: 10px;
+    height: 7px;
+    overflow: hidden;
+    position: relative;
+  }
+  .progress-fill {
+    background: linear-gradient(90deg, var(--or) 0%, #f4c95d 100%);
+    height: 100%;
+    border-radius: 10px;
+    transition: width .4s ease;
+    width: 0%;
+  }
+  .progress-text { font-size: 12px; opacity: .85; margin-top: 6px; position: relative; }
+
+  .tabs {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    background: white;
+    border-radius: 14px;
+    padding: 8px;
+    margin-bottom: 16px;
+    box-shadow: var(--ombre);
+    overflow-x: auto;
+  }
+  .tab {
+    flex: 1; min-width: 100px;
+    padding: 11px 12px;
+    border: none;
+    background: transparent;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gris);
+    cursor: pointer;
+    transition: all .2s;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .tab:hover { background: var(--azul-pale); color: var(--azul); }
+  .tab.active { background: var(--azul); color: white; box-shadow: 0 2px 8px rgba(26,84,144,.3); }
+  .tab .tab-num {
+    display: inline-block; width: 22px; height: 22px; line-height: 22px;
+    border-radius: 50%; background: rgba(0,0,0,.08);
+    text-align: center; font-size: 11px; margin-right: 4px;
+  }
+  .tab.active .tab-num { background: rgba(255,255,255,.25); }
+  .tab.done .tab-num { background: var(--succès); color: white; }
+
+  .browser-notes { margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .notice {
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .notice.warn  { background: #fef3c7; color: #78350f; border-left: 3px solid var(--warn); }
+  .notice.info  { background: var(--azul-pale); color: #1e3a8a; border-left: 3px solid var(--azul); }
+  .notice.error { background: #fee2e2; color: #7f1d1d; border-left: 3px solid var(--erreur); }
+  .notice.hidden { display: none; }
+
+  .card {
+    background: white;
+    border-radius: 18px;
+    padding: 30px;
+    box-shadow: var(--ombre);
+    display: none;
+  }
+  .card.active { display: block; animation: fade .35s; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card h2 {
+    color: var(--azul);
+    font-size: 22px;
+    margin-bottom: 4px;
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .card .duration {
+    font-size: 12px; color: var(--gris);
+    background: var(--azul-pale);
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-weight: 600;
+  }
+  .card h3 {
+    color: var(--texte);
+    font-size: 16px;
+    margin: 20px 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--azul-pale);
+  }
+  .card p { margin-bottom: 10px; color: #374151; }
+  .card .intro {
+    background: var(--azul-pale);
+    padding: 12px 16px;
+    border-radius: 10px;
+    border-left: 4px solid var(--azul);
+    margin: 14px 0 18px;
+    font-size: 14px;
+  }
+  .card .tip {
+    background: #fef9e7;
+    padding: 11px 16px;
+    border-radius: 10px;
+    border-left: 4px solid var(--or);
+    margin: 12px 0;
+    font-size: 13.5px;
+  }
+
+  /* ---- Phrase row ---- */
+  .phrase-grid { display: grid; gap: 8px; margin: 12px 0; }
+  .phrase {
+    display: grid;
+    grid-template-columns: 1fr auto auto 1fr;
+    gap: 10px;
+    align-items: center;
+    padding: 12px 14px;
+    background: #fafbfc;
+    border: 1px solid var(--gris-clair);
+    border-radius: 12px;
+    transition: all .2s;
+  }
+  .phrase:hover { background: white; border-color: var(--azul-clair); box-shadow: var(--ombre); }
+  .phrase .pt { font-weight: 600; color: var(--azul); font-size: 15px; }
+  .phrase .fr { color: var(--gris); font-size: 13px; text-align: right; }
+  .phrase .context { color: var(--gris); font-size: 12px; font-style: italic; text-align: right; }
+  .phrase .transcript {
+    grid-column: 1 / -1;
+    background: white;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border-left: 3px solid var(--gris-clair);
+    font-size: 13px;
+    color: var(--gris);
+  }
+  .phrase .transcript.good { border-color: var(--succès); background: #ecfdf5; }
+  .phrase .transcript.close { border-color: var(--warn); background: #fffbeb; }
+  .phrase .transcript.bad { border-color: var(--erreur); background: #fef2f2; }
+  .phrase .transcript b { color: var(--texte); }
+
+  .icon-btn {
+    background: var(--azul);
+    color: white;
+    border: none;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s;
+    flex-shrink: 0;
+    padding: 0;
+  }
+  .icon-btn:hover { transform: scale(1.08); }
+  .icon-btn:active { transform: scale(.95); }
+  .icon-btn svg { width: 14px; height: 14px; fill: white; }
+  .icon-btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+
+  .play-btn { background: var(--azul); }
+  .play-btn:hover { background: var(--or); }
+  .mic-btn { background: var(--rouge); }
+  .mic-btn:hover { background: #8b0a1f; }
+  .mic-btn.listening {
+    background: var(--vert);
+    animation: pulse 1.2s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(0,104,71,.55); }
+    70% { box-shadow: 0 0 0 12px rgba(0,104,71,0); }
+    100% { box-shadow: 0 0 0 0 rgba(0,104,71,0); }
+  }
+
+  /* ---- Sounds (pronunciation cards) ---- */
+  .sound-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin: 16px 0; }
+  .sound-card {
+    background: linear-gradient(135deg, white 0%, var(--azul-pale) 100%);
+    border-radius: 14px;
+    padding: 18px;
+    text-align: center;
+    border: 2px solid transparent;
+    transition: all .25s;
+    cursor: pointer;
+  }
+  .sound-card:hover { border-color: var(--azul-clair); transform: translateY(-3px); box-shadow: var(--ombre-fort); }
+  .sound-card .sym { font-size: 32px; font-weight: 700; color: var(--azul); margin-bottom: 4px; }
+  .sound-card .ipa { font-size: 13px; color: var(--rouge); font-family: "Times New Roman", serif; margin-bottom: 4px; }
+  .sound-card .ex { color: var(--texte); font-weight: 600; margin: 4px 0; font-size: 14px; }
+  .sound-card .hint { font-size: 12px; color: var(--gris); }
+
+  /* ---- Dialogue ---- */
+  .dialogue-toolbar {
+    display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+    margin: 14px 0;
+    padding: 12px 16px;
+    background: linear-gradient(135deg, var(--azul-pale) 0%, white 100%);
+    border-radius: 12px;
+    border: 1px solid var(--gris-clair);
+  }
+  .dialogue-toolbar .label { font-size: 13px; color: var(--gris); font-weight: 600; }
+  .role-btn {
+    background: white;
+    border: 1.5px solid var(--gris-clair);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .2s;
+  }
+  .role-btn:hover { border-color: var(--azul-clair); }
+  .role-btn.active { background: var(--azul); border-color: var(--azul); color: white; }
+  .ctrl-btn {
+    background: var(--vert);
+    color: white;
+    border: none;
+    border-radius: 20px;
+    padding: 7px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all .2s;
+    margin-left: auto;
+  }
+  .ctrl-btn:hover:not(:disabled) { background: #00533a; }
+  .ctrl-btn.stop { background: var(--rouge); }
+  .ctrl-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+  .dialogue { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
+  .turn {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    border-radius: 14px;
+    transition: all .25s;
+  }
+  .turn.passive { cursor: pointer; }
+  .turn.passive:hover { background: var(--azul-pale); }
+  .turn .avatar {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-weight: 700; font-size: 13px;
+    flex-shrink: 0;
+  }
+  .turn .content { flex: 1; }
+  .turn .speaker { font-size: 12px; color: var(--gris); font-weight: 600; margin-bottom: 2px; }
+  .turn .pt { font-weight: 600; color: var(--azul); font-size: 15px; }
+  .turn .fr {
+    color: var(--gris); font-size: 13px; margin-top: 2px;
+    opacity: 0; max-height: 0; transition: all .25s; overflow: hidden;
+  }
+  .turn.revealed .fr { opacity: 1; max-height: 60px; margin-top: 4px; }
+  .turn.active-line { background: #fef9e7; border: 2px dashed var(--or); }
+  .turn.active-line .fr { opacity: 1; max-height: 60px; }
+  .turn.user-line { background: var(--azul-pale); }
+  .turn.user-line.success { background: #ecfdf5; border-left: 4px solid var(--succès); }
+  .turn.user-line.almost { background: #fffbeb; border-left: 4px solid var(--warn); }
+  .turn.user-line.miss    { background: #fef2f2; border-left: 4px solid var(--erreur); }
+  .turn .actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+  .turn .user-transcript {
+    font-size: 12px; color: var(--gris);
+    margin-top: 4px; font-style: italic;
+  }
+
+  .interactive-status {
+    text-align: center;
+    padding: 14px;
+    background: white;
+    border: 2px solid var(--azul-pale);
+    border-radius: 12px;
+    margin: 12px 0;
+    display: none;
+  }
+  .interactive-status.show { display: block; }
+  .interactive-status .step { font-size: 13px; color: var(--gris); margin-bottom: 4px; }
+  .interactive-status .instr { font-weight: 600; color: var(--azul); }
+  .interactive-status .instr.your-turn { color: var(--rouge); }
+
+  /* ---- Exercises ---- */
+  .exercise {
+    background: #fafbfc;
+    border-radius: 14px;
+    padding: 18px;
+    margin: 14px 0;
+    border: 1px solid var(--gris-clair);
+  }
+  .exercise h4 {
+    color: var(--azul);
+    font-size: 15px;
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .exercise .badge {
+    background: var(--or); color: white;
+    font-size: 11px; padding: 2px 8px;
+    border-radius: 10px; font-weight: 700;
+  }
+  .practice-list { list-style: none; }
+  .practice-list li {
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--gris-clair);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .practice-list li:last-child { border-bottom: none; }
+  .practice-list .phrase-text { flex: 1; color: var(--azul); font-weight: 500; font-size: 14px; }
+  .check {
+    width: 22px; height: 22px;
+    border: 2px solid var(--gris-clair);
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s; flex-shrink: 0;
+  }
+  .check:hover { border-color: var(--azul); }
+  .check.done { background: var(--succès); border-color: var(--succès); }
+  .check.done::after { content: "✓"; color: white; font-weight: 700; font-size: 14px; }
+
+  .fill-blank { line-height: 2.4; margin: 8px 0; font-size: 14.5px; }
+  .fill-blank input {
+    border: none;
+    border-bottom: 2px solid var(--azul-clair);
+    background: var(--azul-pale);
+    padding: 4px 10px;
+    border-radius: 6px 6px 0 0;
+    font: inherit;
+    width: 95px;
+    text-align: center;
+    color: var(--azul);
+    font-weight: 600;
+  }
+  .fill-blank input.correct { background: #d1fae5; border-color: var(--succès); }
+  .fill-blank input.wrong { background: #fee2e2; border-color: var(--erreur); }
+  .check-btn {
+    background: var(--azul); color: white;
+    border: none; padding: 10px 20px;
+    border-radius: 10px; cursor: pointer;
+    font-weight: 600; font-family: inherit;
+    margin-top: 10px; transition: all .2s;
+    font-size: 14px;
+  }
+  .check-btn:hover { background: var(--azul-clair); transform: translateY(-1px); }
+  .check-btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+  /* ---- Quiz ---- */
+  .quiz-q {
+    background: white;
+    border: 2px solid var(--gris-clair);
+    border-radius: 14px;
+    padding: 18px;
+    margin: 12px 0;
+    transition: all .25s;
+  }
+  .quiz-q.answered.correct { border-color: var(--succès); background: #f0fdf4; }
+  .quiz-q.answered.wrong { border-color: var(--erreur); background: #fef2f2; }
+  .quiz-q .q-num {
+    display: inline-block;
+    background: var(--azul); color: white;
+    width: 26px; height: 26px; line-height: 26px;
+    text-align: center; border-radius: 50%;
+    font-weight: 700; font-size: 12px;
+    margin-right: 8px;
+  }
+  .quiz-q .q-text { font-weight: 600; margin-bottom: 12px; font-size: 14.5px; }
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .opt {
+    padding: 10px 14px;
+    border: 1.5px solid var(--gris-clair);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all .15s;
+    background: white;
+    font-size: 14px;
+  }
+  .opt:hover { border-color: var(--azul-clair); background: var(--azul-pale); }
+  .opt.selected { border-color: var(--azul); background: var(--azul-pale); font-weight: 600; }
+  .opt.correct-answer { border-color: var(--succès); background: #d1fae5; }
+  .opt.wrong-answer { border-color: var(--erreur); background: #fee2e2; }
+  .feedback { margin-top: 10px; font-size: 13px; color: var(--gris); }
+  .feedback.show { display: block; }
+  .feedback.hide { display: none; }
+
+  .quiz-result {
+    margin-top: 22px;
+    padding: 22px;
+    background: linear-gradient(135deg, var(--azul-pale) 0%, white 100%);
+    border-radius: 14px;
+    text-align: center;
+    display: none;
+  }
+  .quiz-result.show { display: block; animation: fade .4s; }
+  .quiz-result .score { font-size: 40px; font-weight: 700; color: var(--azul); margin: 6px 0; }
+  .quiz-result .verdict { font-size: 17px; font-weight: 600; }
+  .quiz-result .advice { color: var(--gris); margin-top: 8px; font-size: 13.5px; }
+
+  .nav-buttons {
+    display: flex; justify-content: space-between;
+    margin-top: 20px; gap: 10px;
+  }
+  .nav-btn {
+    background: var(--azul); color: white;
+    border: none; padding: 12px 22px;
+    border-radius: 10px; cursor: pointer;
+    font-weight: 600; font-family: inherit;
+    font-size: 14px; transition: all .2s;
+    flex: 1; max-width: 200px;
+  }
+  .nav-btn:hover:not(:disabled) { background: var(--azul-clair); transform: translateY(-1px); }
+  .nav-btn:disabled { opacity: .35; cursor: not-allowed; }
+  .nav-btn.secondary { background: white; color: var(--azul); border: 1.5px solid var(--azul); }
+
+  .memo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 16px 0; }
+  .memo-card {
+    background: linear-gradient(135deg, white 0%, #f8fafc 100%);
+    border: 2px solid var(--azul-pale);
+    border-radius: 14px;
+    padding: 16px;
+    cursor: pointer;
+    position: relative;
+    min-height: 95px;
+    transition: all .2s;
+  }
+  .memo-card:hover { border-color: var(--azul-clair); transform: translateY(-2px); box-shadow: var(--ombre); }
+  .memo-card .num {
+    position: absolute; top: 8px; right: 12px;
+    background: var(--or); color: white;
+    width: 22px; height: 22px; line-height: 22px;
+    border-radius: 50%; text-align: center;
+    font-size: 12px; font-weight: 700;
+  }
+  .memo-card .pt { font-size: 16px; font-weight: 700; color: var(--azul); margin: 4px 0; }
+  .memo-card .fr { font-size: 12.5px; color: var(--gris); }
+
+  footer {
+    text-align: center; margin-top: 24px; padding: 16px;
+    color: var(--gris); font-size: 13px;
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 12px; }
+    header { padding: 22px 18px; }
+    header h1 { font-size: 19px; }
+    .card { padding: 20px; }
+    .phrase { grid-template-columns: 1fr auto auto; }
+    .phrase .fr, .phrase .context { text-align: left; grid-column: 1 / -1; }
+    .tab { font-size: 12px; min-width: 80px; padding: 9px 6px; }
+    .local-theme-btn { font-size: 12px; padding: 6px 9px; }
+    .local-theme-picker .label { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="top">
+      <div>
+        <h1>🇵🇹 Portugais Interactif</h1>
+        <div class="sub">Niveau A1–A2 • Portugais européen • Avec reconnaissance vocale</div>
+      </div>
+      <div class="theme-badge" id="themeBadge"></div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-text" id="progressText">Progression : 0 / 8 modules</div>
+  </header>
+
+  <div class="browser-notes">
+    <div class="notice info">
+      🎤 <div><b>Reconnaissance vocale</b> : cliquez sur 🎙 à côté d'une phrase pour la dire. L'app compare votre prononciation à la phrase cible. (Chrome / Edge / Safari requis, micro autorisé.)</div>
+    </div>
+    <div class="notice warn hidden" id="noSpeechRec">
+      ⚠️ Votre navigateur ne supporte pas la reconnaissance vocale. Utilisez Chrome, Edge ou Safari pour l'activer.
+    </div>
+    <div class="notice warn hidden" id="noVoice">
+      🔊 Pas de voix portugaise installée — une voix par défaut sera utilisée. Sur Mac : Réglages → Accessibilité → Contenu énoncé → Voix système → Portugais (Portugal).
+    </div>
+  </div>
+
+  <nav class="tabs" id="tabs"></nav>
+
+  <!-- 0. Objectifs -->
+  <section class="card" data-card="0">
+    <h2>Objectifs <span class="duration" id="durObj">2 min</span></h2>
+    <div id="objectifsContent"></div>
+    <div class="tip">💡 <b>Méthode :</b> 🔊 = écouter • 🎙 = parler (l'app vérifie). Le module 4 propose un <b>dialogue interactif</b> où vous jouez un rôle.</div>
+  </section>
+
+  <!-- 1. Échauffement (universel) -->
+  <section class="card" data-card="1">
+    <h2>1. Échauffement <span class="duration">3 min</span></h2>
+    <div class="intro">Salutations de base — applicables à tous les thèmes. Cliquez 🔊 pour écouter, puis 🎙 pour vous tester.</div>
+    <h3>Les salutations</h3>
+    <div class="phrase-grid" id="grid-salutations"></div>
+    <div class="tip">🇵🇹 <b>Au Portugal,</b> le 's' final se prononce « ch ». « Adeus » sonne <i>a-déouch</i>.</div>
+  </section>
+
+  <!-- 2. Vocabulaire (thématique) -->
+  <section class="card" data-card="2">
+    <h2>2. Vocabulaire clé <span class="duration">5 min</span></h2>
+    <div class="local-theme-picker" data-local-picker></div>
+    <div id="vocabContainer"></div>
+    <div class="tip" id="vocabTip"></div>
+  </section>
+
+  <!-- 3. Prononciation (universel) -->
+  <section class="card" data-card="3">
+    <h2>3. Prononciation européenne <span class="duration">5 min</span></h2>
+    <div class="intro">Cliquez sur une carte pour entendre le son. La transcription en <b style="color:var(--rouge)">[API]</b> aide à viser le bon point d'articulation.</div>
+    <div class="sound-grid" id="soundGrid"></div>
+
+    <div class="exercise">
+      <h4>Drill de prononciation <span class="badge">🎙 testez-vous</span></h4>
+      <p style="font-size:13px;color:var(--gris);margin-bottom:10px;">Cliquez sur le micro et lisez à voix haute. Cochez quand vous obtenez le vert.</p>
+      <ul class="practice-list" id="drillList"></ul>
+    </div>
+  </section>
+
+  <!-- 4. Dialogue (thématique) + mode interactif -->
+  <section class="card" data-card="4">
+    <h2>4. Dialogue modèle <span class="duration">5 min</span></h2>
+    <div class="local-theme-picker" data-local-picker></div>
+    <div class="intro" id="dialogueIntro"></div>
+
+    <div class="dialogue-toolbar">
+      <span class="label">Mode :</span>
+      <button class="role-btn active" data-mode="passive">📖 Lecture</button>
+      <button class="role-btn" data-mode="interactive">🎭 Interactif</button>
+      <div id="rolePicker" style="display:none;gap:6px;">
+        <span class="label" style="margin-left:8px;">Je joue :</span>
+        <button class="role-btn" id="roleA">A</button>
+        <button class="role-btn" id="roleB">B</button>
+      </div>
+      <button class="ctrl-btn" id="dialogueRun" disabled>▶ Commencer</button>
+    </div>
+
+    <div class="interactive-status" id="interactiveStatus">
+      <div class="step" id="statusStep"></div>
+      <div class="instr" id="statusInstr"></div>
+    </div>
+
+    <div class="dialogue" id="dialogue"></div>
+    <div class="tip">🎭 <b>Mode interactif :</b> l'app dit les répliques de votre partenaire, et c'est à vous de dire les vôtres. Si la reconnaissance hésite, cliquez 🎙 pour réessayer ou ⏭ pour avancer.</div>
+  </section>
+
+  <!-- 5. Exercices (thématique) -->
+  <section class="card" data-card="5">
+    <h2>5. Exercices d'expression orale <span class="duration">8 min</span></h2>
+    <div class="local-theme-picker" data-local-picker></div>
+
+    <div class="exercise">
+      <h4>Exercice 1 — Échauffement vocal <span class="badge">2 min</span></h4>
+      <p style="font-size:13px;color:var(--gris);">Cliquez 🎙 et dites la phrase. L'app valide votre prononciation.</p>
+      <ul class="practice-list" id="voiceList"></ul>
+    </div>
+
+    <div class="exercise">
+      <h4>Exercice 2 — Jeu de rôle libre <span class="badge">3 min</span></h4>
+      <div id="rolePlayPrompt"></div>
+      <button class="check-btn" onclick="markRolePlay(this)">✓ J'ai fait le jeu de rôle</button>
+    </div>
+
+    <div class="exercise">
+      <h4>Exercice 3 — Complétez à voix haute <span class="badge">3 min</span></h4>
+      <p style="font-size:13px;color:var(--gris);">Tapez les mots manquants, puis dites la phrase complète.</p>
+      <div id="blanksContainer"></div>
+      <button class="check-btn" onclick="checkBlanks()">Vérifier mes réponses</button>
+      <span id="blanksResult" style="margin-left:10px;font-weight:600;"></span>
+    </div>
+  </section>
+
+  <!-- 6. Quiz (thématique) -->
+  <section class="card" data-card="6">
+    <h2>6. Quiz récapitulatif <span class="duration">4 min</span></h2>
+    <div class="intro">5 questions sur le thème en cours. Le score s'affiche à la fin.</div>
+    <div id="quizContainer"></div>
+    <button class="check-btn" id="submitQuiz" onclick="submitQuiz()" style="margin-top:16px;width:100%;">Voir mon score</button>
+    <div class="quiz-result" id="quizResult"></div>
+  </section>
+
+  <!-- 7. Mémo (thématique) -->
+  <section class="card" data-card="7">
+    <h2>Mémo de poche <span class="duration">À garder</span></h2>
+    <div class="intro">Les phrases clés du thème. Cliquez sur une carte pour l'entendre.</div>
+    <div class="memo-grid" id="memoGrid"></div>
+    <div class="tip">⏱ <b>Conseil :</b> révisez ces cartes en marchant, à voix haute. 5 minutes/jour suffisent.</div>
+  </section>
+
+  <div class="nav-buttons">
+    <button class="nav-btn secondary" id="prevBtn" onclick="navigate(-1)">← Précédent</button>
+    <button class="nav-btn" id="nextBtn" onclick="navigate(1)">Suivant →</button>
+  </div>
+
+  <footer>🇵🇹 Bom estudo, Isabelle! • 10 thèmes • 8 modules • Reconnaissance vocale</footer>
+</div>
+
+<script>
+// ====================================================================
+// UNIVERSAL CONTENT (same across themes)
+// ====================================================================
+
+const tabs = [
+  { id: 0, label: "Objectifs", short: "Obj." },
+  { id: 1, label: "Échauffement", short: "Échauf." },
+  { id: 2, label: "Vocabulaire", short: "Voc." },
+  { id: 3, label: "Prononciation", short: "Pronon." },
+  { id: 4, label: "Dialogue", short: "Dial." },
+  { id: 5, label: "Exercices", short: "Exos" },
+  { id: 6, label: "Quiz", short: "Quiz" },
+  { id: 7, label: "Mémo", short: "Mémo" },
+];
+
+const salutations = [
+  { pt: "Olá!", fr: "Salut !", ctx: "Universel" },
+  { pt: "Bom dia!", fr: "Bonjour", ctx: "Matin" },
+  { pt: "Boa tarde!", fr: "Bon après-midi", ctx: "Après-midi" },
+  { pt: "Boa noite!", fr: "Bonsoir / Bonne nuit", ctx: "Soir" },
+  { pt: "Adeus.", fr: "Au revoir", ctx: "Formel" },
+  { pt: "Até logo!", fr: "À tout à l'heure !", ctx: "Informel" },
+  { pt: "Por favor.", fr: "S'il vous plaît.", ctx: "Universel" },
+  { pt: "Obrigado / Obrigada.", fr: "Merci (m / f)", ctx: "Universel" },
+];
+
+const sounds = [
+  { sym: "ão", ipa: "[ɐ̃w̃]", ex: "mão, pão", hint: "Nasal : « aon » avec le nez bouché", sample: "mão, pão, não" },
+  { sym: "ã", ipa: "[ɐ̃]", ex: "manhã, irmã", hint: "Nasal court, proche de « an »", sample: "manhã, irmã" },
+  { sym: "nh", ipa: "[ɲ]", ex: "manhã, vinho", hint: "Comme « gn » de champignon", sample: "vinho, caminho" },
+  { sym: "lh", ipa: "[ʎ]", ex: "filho, mulher", hint: "Comme « gli » italien", sample: "filho, mulher" },
+  { sym: "-s final", ipa: "[ʃ]", ex: "obrigados, mais", hint: "Se prononce « ch » au Portugal", sample: "obrigados, os amigos" },
+];
+
+const drills = [
+  "mão, pão, não, irmão, coração",
+  "manhã, irmã, maçã, amanhã",
+  "vinho, caminho, sonho, companhia",
+  "filho, mulher, trabalho, milhão",
+  "Os amigos portugueses falam bem",
+];
+
+// ====================================================================
+// THEMES
+// ====================================================================
+
+const themes = {
+  apresentacoes: {
+    label: "Présentations",
+    emoji: "👋",
+    objectifs: [
+      "Saluer et prendre congé en portugais européen",
+      "Vous présenter (nom, origine, nationalité)",
+      "Demander et donner des nouvelles",
+      "Tenir un mini-dialogue de présentation sans hésiter",
+    ],
+    vocab: [
+      { title: "Se présenter", items: [
+        { pt: "Como se chama?", fr: "Comment vous appelez-vous ?", ctx: "Formel" },
+        { pt: "Como te chamas?", fr: "Comment t'appelles-tu ?", ctx: "Informel" },
+        { pt: "Chamo-me Marie.", fr: "Je m'appelle Marie.", ctx: "Réponse" },
+        { pt: "Muito prazer.", fr: "Enchanté(e).", ctx: "Après l'intro" },
+        { pt: "De onde é?", fr: "D'où venez-vous ?", ctx: "Formel" },
+        { pt: "Sou de Paris.", fr: "Je viens de Paris.", ctx: "Réponse" },
+        { pt: "Sou francês.", fr: "Je suis français.", ctx: "Masculin" },
+        { pt: "Sou francesa.", fr: "Je suis française.", ctx: "Féminin" },
+      ]},
+      { title: "Demander des nouvelles", items: [
+        { pt: "Como está?", fr: "Comment allez-vous ?", ctx: "Formel" },
+        { pt: "Como estás?", fr: "Comment vas-tu ?", ctx: "Informel" },
+        { pt: "Estou bem, obrigado.", fr: "Je vais bien, merci.", ctx: "Homme qui parle" },
+        { pt: "Estou bem, obrigada.", fr: "Je vais bien, merci.", ctx: "Femme qui parle" },
+        { pt: "E o senhor?", fr: "Et vous, monsieur ?", ctx: "Formel" },
+        { pt: "Mais ou menos.", fr: "Comme ci comme ça.", ctx: "Universel" },
+      ]},
+    ],
+    vocabTip: "⚡ <b>Point clé :</b> « obrigado » se dit au masculin, « obrigada » au féminin — c'est <i>celui qui parle</i> qui décide.",
+    dialogue: {
+      intro: "📍 <b>Au café, à Lisbonne</b>",
+      A: { name: "Ana", color: "var(--rouge)" },
+      B: { name: "João", color: "var(--vert)" },
+      lines: [
+        { sp: "A", pt: "Olá! Bom dia.", fr: "Salut ! Bonjour." },
+        { sp: "B", pt: "Bom dia! Como está?", fr: "Bonjour ! Comment allez-vous ?" },
+        { sp: "A", pt: "Estou bem, obrigada. E o senhor?", fr: "Je vais bien, merci. Et vous, monsieur ?" },
+        { sp: "B", pt: "Também estou bem. Como se chama?", fr: "Moi aussi je vais bien. Comment vous appelez-vous ?" },
+        { sp: "A", pt: "Chamo-me Ana. E o senhor?", fr: "Je m'appelle Ana. Et vous ?" },
+        { sp: "B", pt: "Chamo-me João. Muito prazer.", fr: "Je m'appelle João. Enchanté." },
+        { sp: "A", pt: "Muito prazer. De onde é?", fr: "Enchantée. D'où venez-vous ?" },
+        { sp: "B", pt: "Sou de Lisboa. E a senhora?", fr: "Je suis de Lisbonne. Et vous, madame ?" },
+        { sp: "A", pt: "Sou de Paris, sou francesa.", fr: "Je suis de Paris, je suis française." },
+        { sp: "B", pt: "Que bom! Bem-vinda a Portugal.", fr: "Super ! Bienvenue au Portugal." },
+        { sp: "A", pt: "Obrigada! Até logo.", fr: "Merci ! À tout à l'heure." },
+        { sp: "B", pt: "Adeus, boa tarde.", fr: "Au revoir, bon après-midi." },
+      ],
+    },
+    voicePhrases: [
+      "Bom dia, como está?",
+      "Chamo-me Marie, muito prazer.",
+      "Sou francesa, sou de Paris.",
+      "Não falo muito bem, mas estou a aprender.",
+    ],
+    rolePlay: "Rejouez le dialogue avec votre identité : <i>« Chamo-me [prénom]. Sou de [ville]. Sou francês / francesa. »</i>",
+    blanks: [
+      { tpl: "— Olá! [bom] dia! Como [está] ?" },
+      { tpl: "— [Chamo]-me Marie. E [tu] ?" },
+      { tpl: "— [Sou] de Paris, sou [francesa]." },
+      { tpl: "— Muito [prazer]. [Até] logo!" },
+    ],
+    quiz: [
+      { q: "Comment dit-on « Bonjour » (le matin) ?", options: ["Boa noite", "Bom dia", "Adeus", "Olá tarde"], correct: 1, explain: "« Bom dia » se dit le matin jusqu'à midi." },
+      { q: "Forme FORMELLE de « Comment vas-tu ? » :", options: ["Como estás?", "Como te chamas?", "Como está?", "Como se chama?"], correct: 2, explain: "« Como está? » = vouvoiement." },
+      { q: "Une femme française dit « Je vais bien, merci ». Elle dit :", options: ["Estou bem, obrigado.", "Estou bem, obrigada.", "Sou bem, obrigada.", "Tenho bem, obrigada."], correct: 1, explain: "« obrigada » s'accorde avec la personne qui parle." },
+      { q: "« nh » dans « manhã » se prononce :", options: ["n + h", "ny anglais", "gn de champignon", "ch"], correct: 2, explain: "« nh » = « gn » français exactement." },
+      { q: "« Enchanté(e) » se dit :", options: ["Bem-vindo", "Muito prazer", "Até logo", "Que bom"], correct: 1, explain: "« Muito prazer » se dit après s'être présenté." },
+    ],
+    memo: [
+      { pt: "Olá! Bom dia.", fr: "Salut ! Bonjour." },
+      { pt: "Como está?", fr: "Comment allez-vous ?" },
+      { pt: "Estou bem, obrigado(a).", fr: "Je vais bien, merci." },
+      { pt: "Chamo-me ___.", fr: "Je m'appelle ___." },
+      { pt: "Muito prazer.", fr: "Enchanté(e)." },
+      { pt: "De onde é?", fr: "D'où venez-vous ?" },
+      { pt: "Sou de ___, sou francesa.", fr: "Je viens de ___, je suis française." },
+      { pt: "Adeus, até logo!", fr: "Au revoir, à tout à l'heure !" },
+    ],
+  },
+
+  restaurante: {
+    label: "Restaurant",
+    emoji: "🍽",
+    objectifs: [
+      "Réserver / demander une table",
+      "Lire la carte et commander",
+      "Décrire un plat (j'aime / je n'aime pas, sucré, salé)",
+      "Demander l'addition et payer",
+    ],
+    vocab: [
+      { title: "Arriver au restaurant", items: [
+        { pt: "Uma mesa para dois, por favor.", fr: "Une table pour deux, s'il vous plaît.", ctx: "À l'entrée" },
+        { pt: "Tem mesa livre?", fr: "Avez-vous une table libre ?", ctx: "Sans réservation" },
+        { pt: "Pode trazer a ementa?", fr: "Pouvez-vous apporter la carte ?", ctx: "Demande" },
+        { pt: "Tem reserva?", fr: "Avez-vous une réservation ?", ctx: "Question du serveur" },
+        { pt: "Aceita cartão?", fr: "Vous acceptez la carte ?", ctx: "Avant de payer" },
+      ]},
+      { title: "Commander et déguster", items: [
+        { pt: "Queria...", fr: "Je voudrais...", ctx: "Politesse" },
+        { pt: "O que recomenda?", fr: "Que recommandez-vous ?", ctx: "Demander conseil" },
+        { pt: "Uma água com gás.", fr: "Une eau gazeuse.", ctx: "Boisson" },
+        { pt: "Uma água sem gás.", fr: "Une eau plate.", ctx: "Boisson" },
+        { pt: "Está delicioso.", fr: "C'est délicieux.", ctx: "Compliment" },
+        { pt: "A conta, por favor.", fr: "L'addition, s'il vous plaît.", ctx: "Fin du repas" },
+      ]},
+    ],
+    vocabTip: "🍷 <b>Bon à savoir :</b> au Portugal, <b>a ementa</b> = la carte (et non « menu » qui désigne plutôt une formule). <b>O prato do dia</b> = le plat du jour.",
+    dialogue: {
+      intro: "📍 <b>Un soir, dans une <i>tasca</i> à Lisbonne</b>",
+      A: { name: "Cliente", color: "var(--rouge)" },
+      B: { name: "Empregado", color: "var(--vert)" },
+      lines: [
+        { sp: "B", pt: "Boa tarde! Tem reserva?", fr: "Bonsoir ! Avez-vous une réservation ?" },
+        { sp: "A", pt: "Não, mas somos só dois. Há mesa?", fr: "Non, mais nous ne sommes que deux. Y a-t-il une table ?" },
+        { sp: "B", pt: "Sim, sigam-me. Aqui está a ementa.", fr: "Oui, suivez-moi. Voici la carte." },
+        { sp: "A", pt: "Obrigada. O que recomenda?", fr: "Merci. Que recommandez-vous ?" },
+        { sp: "B", pt: "O bacalhau à brás é excelente hoje.", fr: "La morue à brás est excellente aujourd'hui." },
+        { sp: "A", pt: "Queria um bacalhau à brás e uma água, por favor.", fr: "Je voudrais une morue à brás et une eau, s'il vous plaît." },
+        { sp: "B", pt: "Com gás ou sem gás?", fr: "Gazeuse ou plate ?" },
+        { sp: "A", pt: "Sem gás, por favor.", fr: "Plate, s'il vous plaît." },
+        { sp: "B", pt: "Mais alguma coisa?", fr: "Autre chose ?" },
+        { sp: "A", pt: "Não, obrigada. A conta, por favor.", fr: "Non, merci. L'addition, s'il vous plaît." },
+        { sp: "B", pt: "Aqui está. Aceitamos cartão.", fr: "La voici. Nous acceptons la carte." },
+        { sp: "A", pt: "Perfeito. Estava tudo delicioso!", fr: "Parfait. Tout était délicieux !" },
+      ],
+    },
+    voicePhrases: [
+      "Uma mesa para dois, por favor.",
+      "Queria um bacalhau e uma água sem gás.",
+      "Está delicioso, obrigada.",
+      "A conta, por favor. Aceita cartão?",
+    ],
+    rolePlay: "Vous arrivez seul(e) dans un restaurant à Porto. Improvisez : demandez une table, la carte, commandez un plat et une boisson, puis l'addition.",
+    blanks: [
+      { tpl: "— Boa tarde, uma [mesa] para dois, por [favor]." },
+      { tpl: "— [Queria] um bacalhau e uma água com [gás]." },
+      { tpl: "— Está [delicioso], obrigada. A [conta], por favor." },
+      { tpl: "— [Aceita] cartão? Sim, [claro]." },
+    ],
+    quiz: [
+      { q: "« L'addition, s'il vous plaît » se dit :", options: ["A ementa, por favor.", "A conta, por favor.", "O menu, por favor.", "A mesa, por favor."], correct: 1, explain: "« A conta » = l'addition. « A ementa » = la carte." },
+      { q: "Comment demande-t-on une eau plate ?", options: ["Água com gás", "Água sem gás", "Água quente", "Água fria"], correct: 1, explain: "« sem gás » = sans bulles." },
+      { q: "« Queria » sert à :", options: ["Demander l'heure", "Refuser poliment", "Commander poliment (« je voudrais »)", "Saluer le serveur"], correct: 2, explain: "« Queria » est la forme polie de « eu quero » (je veux)." },
+      { q: "« O que recomenda? » signifie :", options: ["C'est combien ?", "Que recommandez-vous ?", "Que voulez-vous ?", "Où est-ce ?"], correct: 1, explain: "Question parfaite quand on hésite sur la carte." },
+      { q: "« delicioso » se prononce :", options: ["dé-li-ci-O-zo", "dé-li-cy-O-zou", "dé-li-CHIO-so", "dé-li-cy-O-chou"], correct: 3, explain: "Le 's' final devient « ch », et le « o » final devient « ou » : dé-li-cy-O-chou." },
+    ],
+    memo: [
+      { pt: "Uma mesa para dois, por favor.", fr: "Une table pour deux, SVP." },
+      { pt: "Pode trazer a ementa?", fr: "Pouvez-vous apporter la carte ?" },
+      { pt: "Queria...", fr: "Je voudrais..." },
+      { pt: "O que recomenda?", fr: "Que recommandez-vous ?" },
+      { pt: "Com gás / sem gás", fr: "Gazeuse / plate" },
+      { pt: "Está delicioso!", fr: "C'est délicieux !" },
+      { pt: "A conta, por favor.", fr: "L'addition, SVP." },
+      { pt: "Aceita cartão?", fr: "Vous acceptez la carte ?" },
+    ],
+  },
+
+  caminho: {
+    label: "Chemin",
+    emoji: "🗺",
+    objectifs: [
+      "Demander poliment son chemin",
+      "Comprendre les directions de base (droite, gauche, tout droit)",
+      "Nommer les lieux courants (gare, musée, pharmacie)",
+      "Comprendre une réponse simple avec les transports",
+    ],
+    vocab: [
+      { title: "Demander la direction", items: [
+        { pt: "Desculpe, onde fica...?", fr: "Excusez-moi, où se trouve... ?", ctx: "Politesse" },
+        { pt: "Como vou para o centro?", fr: "Comment vais-je au centre ?", ctx: "Itinéraire" },
+        { pt: "É longe daqui?", fr: "C'est loin d'ici ?", ctx: "Distance" },
+        { pt: "Há um mapa?", fr: "Y a-t-il une carte ?", ctx: "Demande" },
+        { pt: "Pode repetir, por favor?", fr: "Pouvez-vous répéter ?", ctx: "Si on n'a pas compris" },
+      ]},
+      { title: "Directions et lieux", items: [
+        { pt: "À direita.", fr: "À droite.", ctx: "Direction" },
+        { pt: "À esquerda.", fr: "À gauche.", ctx: "Direction" },
+        { pt: "Sempre em frente.", fr: "Tout droit.", ctx: "Direction" },
+        { pt: "Na esquina.", fr: "Au coin de la rue.", ctx: "Repère" },
+        { pt: "A estação.", fr: "La gare.", ctx: "Lieu" },
+        { pt: "A farmácia.", fr: "La pharmacie.", ctx: "Lieu" },
+        { pt: "O museu.", fr: "Le musée.", ctx: "Lieu" },
+        { pt: "A praça.", fr: "La place.", ctx: "Lieu" },
+      ]},
+    ],
+    vocabTip: "🚇 <b>À Lisbonne,</b> le métro a 4 lignes : <b>azul</b> (bleue), <b>amarela</b> (jaune), <b>verde</b> (verte), <b>vermelha</b> (rouge). « Apanhar o metro » = prendre le métro.",
+    dialogue: {
+      intro: "📍 <b>Dans la rue, à Lisbonne</b>",
+      A: { name: "Turista", color: "var(--rouge)" },
+      B: { name: "Lisboeta", color: "var(--vert)" },
+      lines: [
+        { sp: "A", pt: "Desculpe, onde fica o museu dos Azulejos?", fr: "Excusez-moi, où se trouve le musée des Azulejos ?" },
+        { sp: "B", pt: "Ah, é fácil. Siga sempre em frente.", fr: "Ah, c'est facile. Continuez tout droit." },
+        { sp: "A", pt: "É longe?", fr: "C'est loin ?" },
+        { sp: "B", pt: "A pé, são uns quinze minutos.", fr: "À pied, environ quinze minutes." },
+        { sp: "A", pt: "E de metro?", fr: "Et en métro ?" },
+        { sp: "B", pt: "Apanhe a linha azul, direção Santa Apolónia.", fr: "Prenez la ligne bleue, direction Santa Apolónia." },
+        { sp: "A", pt: "Em que estação saio?", fr: "À quelle station je descends ?" },
+        { sp: "B", pt: "Em Santa Apolónia. Depois é só caminhar dois minutos.", fr: "À Santa Apolónia. Ensuite il suffit de marcher deux minutes." },
+        { sp: "A", pt: "Pode repetir, por favor?", fr: "Pouvez-vous répéter, s'il vous plaît ?" },
+        { sp: "B", pt: "Claro. Linha azul, sai em Santa Apolónia.", fr: "Bien sûr. Ligne bleue, vous sortez à Santa Apolónia." },
+        { sp: "A", pt: "Muito obrigada!", fr: "Merci beaucoup !" },
+        { sp: "B", pt: "De nada. Boa visita!", fr: "De rien. Bonne visite !" },
+      ],
+    },
+    voicePhrases: [
+      "Desculpe, onde fica a estação?",
+      "É longe daqui?",
+      "À direita, à esquerda, sempre em frente.",
+      "Pode repetir, por favor?",
+    ],
+    rolePlay: "Vous cherchez la pharmacie. Demandez votre chemin à un passant. Comprenez la réponse (gauche / droite / tout droit) et remerciez.",
+    blanks: [
+      { tpl: "— [Desculpe], onde [fica] a estação?" },
+      { tpl: "— Siga sempre em [frente], depois vire à [direita]." },
+      { tpl: "— É [longe]? Não, são uns dez [minutos]." },
+      { tpl: "— Muito [obrigada]! De [nada]." },
+    ],
+    quiz: [
+      { q: "« À droite » se dit :", options: ["À esquerda", "À direita", "Em frente", "Atrás"], correct: 1, explain: "Mémo : « direita » comme « directe » au Portugal." },
+      { q: "« Tout droit » :", options: ["À direita", "Direto", "Sempre em frente", "Para frente sempre"], correct: 2, explain: "Expression figée — apprenez-la telle quelle." },
+      { q: "« Apanhe a linha azul » veut dire :", options: ["Achetez un billet bleu", "Prenez la ligne bleue", "Suivez la flèche bleue", "Évitez la ligne bleue"], correct: 1, explain: "« apanhar » = prendre (un transport), attraper." },
+      { q: "Comment demander poliment de répéter ?", options: ["Repete!", "Pode repetir, por favor?", "Outra vez?", "Não entendo nada."], correct: 1, explain: "« Pode... por favor? » est toujours la formule la plus polie." },
+      { q: "Si on vous dit « são quinze minutos a pé », c'est :", options: ["15 minutes en voiture", "15 minutes à pied", "5 minutes en bus", "50 minutes à pied"], correct: 1, explain: "« a pé » = à pied. « quinze » = 15." },
+    ],
+    memo: [
+      { pt: "Desculpe, onde fica...?", fr: "Excusez-moi, où se trouve... ?" },
+      { pt: "Sempre em frente.", fr: "Tout droit." },
+      { pt: "À direita / à esquerda.", fr: "À droite / à gauche." },
+      { pt: "É longe? / É perto.", fr: "C'est loin ? / C'est près." },
+      { pt: "Apanhe o metro / autocarro.", fr: "Prenez le métro / bus." },
+      { pt: "Pode repetir, por favor?", fr: "Pouvez-vous répéter ?" },
+      { pt: "A estação / o museu / a farmácia.", fr: "La gare / le musée / la pharmacie." },
+      { pt: "De nada. Boa visita!", fr: "De rien. Bonne visite !" },
+    ],
+  },
+
+  compras: {
+    label: "Achats",
+    emoji: "🛍",
+    objectifs: [
+      "Demander un prix et comprendre la réponse (nombres)",
+      "Essayer un vêtement (tailles, couleurs)",
+      "Payer en espèces ou par carte",
+      "Refuser poliment ou conclure l'achat",
+    ],
+    vocab: [
+      { title: "Nombres utiles (0–100)", items: [
+        { pt: "um, dois, três", fr: "1, 2, 3", ctx: "Comptez" },
+        { pt: "quatro, cinco, seis", fr: "4, 5, 6", ctx: "Comptez" },
+        { pt: "sete, oito, nove, dez", fr: "7, 8, 9, 10", ctx: "Comptez" },
+        { pt: "vinte, trinta, quarenta", fr: "20, 30, 40", ctx: "Dizaines" },
+        { pt: "cinquenta, cem", fr: "50, 100", ctx: "Dizaines" },
+        { pt: "vinte e cinco", fr: "25", ctx: "Construction « X et Y »" },
+      ]},
+      { title: "Faire des achats", items: [
+        { pt: "Quanto custa?", fr: "Combien ça coûte ?", ctx: "Prix" },
+        { pt: "É muito caro.", fr: "C'est très cher.", ctx: "Réaction" },
+        { pt: "Posso provar?", fr: "Puis-je essayer ?", ctx: "Vêtement" },
+        { pt: "Tem um tamanho mais pequeno?", fr: "Avez-vous une taille plus petite ?", ctx: "Demande" },
+        { pt: "Vou levar.", fr: "Je le prends.", ctx: "Décision" },
+        { pt: "Pago com cartão.", fr: "Je paie par carte.", ctx: "Paiement" },
+        { pt: "Tem desconto?", fr: "Y a-t-il une remise ?", ctx: "Négocier" },
+      ]},
+    ],
+    vocabTip: "💰 <b>Astuce :</b> « <b>vinte e cinco</b> » = 25 (littéralement « vingt-et-cinq »). C'est la même logique pour tous les nombres entre 21 et 99.",
+    dialogue: {
+      intro: "📍 <b>Dans une boutique du Chiado</b>",
+      A: { name: "Cliente", color: "var(--rouge)" },
+      B: { name: "Empregada", color: "var(--vert)" },
+      lines: [
+        { sp: "B", pt: "Bom dia, posso ajudar?", fr: "Bonjour, je peux vous aider ?" },
+        { sp: "A", pt: "Bom dia! Quanto custa esta camisola?", fr: "Bonjour ! Combien coûte ce pull ?" },
+        { sp: "B", pt: "Custa vinte e cinco euros.", fr: "Il coûte 25 euros." },
+        { sp: "A", pt: "Posso provar?", fr: "Puis-je l'essayer ?" },
+        { sp: "B", pt: "Claro. Os provadores são ali.", fr: "Bien sûr. Les cabines sont là-bas." },
+        { sp: "A", pt: "Tem um tamanho mais pequeno?", fr: "Avez-vous une taille plus petite ?" },
+        { sp: "B", pt: "Sim, qual é o seu tamanho?", fr: "Oui, quelle est votre taille ?" },
+        { sp: "A", pt: "Medium, acho.", fr: "Medium, je crois." },
+        { sp: "B", pt: "Aqui tem. Fica-lhe muito bem!", fr: "Voici. Ça vous va très bien !" },
+        { sp: "A", pt: "Obrigada. Vou levar. Aceita cartão?", fr: "Merci. Je le prends. Vous acceptez la carte ?" },
+        { sp: "B", pt: "Sim, claro. Mais alguma coisa?", fr: "Oui, bien sûr. Autre chose ?" },
+        { sp: "A", pt: "Não, é tudo. Obrigada!", fr: "Non, c'est tout. Merci !" },
+      ],
+    },
+    voicePhrases: [
+      "Quanto custa esta camisola?",
+      "Posso provar, por favor?",
+      "Tem um tamanho mais pequeno?",
+      "Vou levar. Pago com cartão.",
+    ],
+    rolePlay: "Vous voulez acheter un cadeau à 30 € maximum. Demandez le prix, négociez une remise, et concluez l'achat (carte ou espèces).",
+    blanks: [
+      { tpl: "— [Quanto] custa? — Custa vinte e [cinco] euros." },
+      { tpl: "— Posso [provar]? Os [provadores] são ali." },
+      { tpl: "— Tem um [tamanho] mais [pequeno]?" },
+      { tpl: "— Vou [levar]. Pago com [cartão]." },
+    ],
+    quiz: [
+      { q: "« Combien ça coûte ? » se dit :", options: ["Que custa?", "Como custa?", "Quanto custa?", "Qual custa?"], correct: 2, explain: "« Quanto » sert toujours pour les quantités et les prix." },
+      { q: "« vinte e cinco » =", options: ["15", "25", "55", "65"], correct: 1, explain: "vinte (20) + e (et) + cinco (5) = 25." },
+      { q: "« Je le prends » :", options: ["Vou levar", "Vou pagar", "Quero comprar tudo", "Pago agora"], correct: 0, explain: "« levar » = emporter ; on l'utilise pour dire qu'on prend l'article." },
+      { q: "« Posso provar? » =", options: ["Puis-je goûter ?", "Puis-je essayer ?", "Puis-je prouver ?", "Puis-je toucher ?"], correct: 1, explain: "Dans un magasin de vêtements, « provar » = essayer." },
+      { q: "« Plus petit » :", options: ["mais grande", "mais pequeno", "menos pequeno", "muito pequeno"], correct: 1, explain: "« mais pequeno » = comparatif de pequeno (petit)." },
+    ],
+    memo: [
+      { pt: "Quanto custa?", fr: "Combien ça coûte ?" },
+      { pt: "Custa vinte e cinco euros.", fr: "Ça coûte 25 €." },
+      { pt: "Posso provar?", fr: "Puis-je essayer ?" },
+      { pt: "Tem um tamanho mais pequeno?", fr: "Une taille plus petite ?" },
+      { pt: "É muito caro.", fr: "C'est très cher." },
+      { pt: "Vou levar.", fr: "Je le prends." },
+      { pt: "Pago com cartão.", fr: "Je paie par carte." },
+      { pt: "Tem desconto?", fr: "Y a-t-il une remise ?" },
+    ],
+  },
+
+  familiaAmigos: {
+    label: "Famille & amis",
+    emoji: "💞",
+    objectifs: [
+      "Vous présenter à la famille et aux amis de votre copain",
+      "Comprendre les questions courantes (« Tu aimes le Portugal ? », « Tu as faim ? »)",
+      "Faire des compliments sincères sur la maison et la cuisine",
+      "Accepter, décliner ou demander à table sans bloquer",
+    ],
+    vocab: [
+      { title: "La famille et les amis", items: [
+        { pt: "a mãe / o pai", fr: "la mère / le père", ctx: "Famille proche" },
+        { pt: "o irmão / a irmã", fr: "le frère / la sœur", ctx: "Fratrie" },
+        { pt: "o avô / a avó", fr: "le grand-père / la grand-mère", ctx: "Aïeuls" },
+        { pt: "o tio / a tia", fr: "l'oncle / la tante", ctx: "Famille élargie" },
+        { pt: "o primo / a prima", fr: "le cousin / la cousine", ctx: "Famille élargie" },
+        { pt: "o namorado / a namorada", fr: "le copain / la copine", ctx: "Couple non marié" },
+        { pt: "o amigo / a amiga", fr: "l'ami / l'amie", ctx: "Cercle proche" },
+      ]},
+      { title: "Ce qu'on entend (et dit) chez eux", items: [
+        { pt: "Bem-vinda à nossa casa.", fr: "Bienvenue chez nous.", ctx: "À l'arrivée" },
+        { pt: "Estás a gostar de Portugal?", fr: "Tu aimes le Portugal ?", ctx: "Small talk" },
+        { pt: "Há quanto tempo estão juntos?", fr: "Depuis combien de temps êtes-vous ensemble ?", ctx: "Couple" },
+        { pt: "Tens fome? / Tens sede?", fr: "Tu as faim ? / soif ?", ctx: "Avant le repas" },
+        { pt: "Queres mais?", fr: "Tu en veux plus ?", ctx: "Resservir" },
+        { pt: "Posso ajudar?", fr: "Je peux aider ?", ctx: "À la cuisine" },
+        { pt: "Estou cheia, obrigada.", fr: "Je suis rassasiée, merci.", ctx: "Décliner poliment" },
+        { pt: "Beijinhos!", fr: "Bisous !", ctx: "En partant" },
+      ]},
+    ],
+    vocabTip: "💞 <b>Astuce intime :</b> au Portugal, on intègre vite. La maman de João dira sûrement « <i>trata-me por Sofia</i> » (appelle-moi Sofia) dès le premier jour. À l'arrivée comme au départ : <b>beijinhos</b> — deux bises sur les joues (entre hommes, c'est plutôt la poignée de main ou l'accolade).",
+    dialogue: {
+      intro: "📍 <b>Premier dîner chez Sofia, la mère de João</b>",
+      A: { name: "Marie", color: "var(--rouge)" },
+      B: { name: "Sofia", color: "var(--vert)" },
+      lines: [
+        { sp: "B", pt: "Olá Marie! Bem-vinda à nossa casa.", fr: "Bonjour Marie ! Bienvenue chez nous." },
+        { sp: "A", pt: "Olá Sofia! Muito prazer. Obrigada pelo convite.", fr: "Bonjour Sofia ! Enchantée. Merci pour l'invitation." },
+        { sp: "B", pt: "Trouxeste flores! Que querida. Entra, entra.", fr: "Tu as apporté des fleurs ! Que tu es gentille. Entre, entre." },
+        { sp: "A", pt: "A vossa casa é linda.", fr: "Votre maison est magnifique." },
+        { sp: "B", pt: "Obrigada. O João falou-nos muito de ti.", fr: "Merci. João nous a beaucoup parlé de toi." },
+        { sp: "A", pt: "Espero que coisas boas!", fr: "J'espère que de bonnes choses !" },
+        { sp: "B", pt: "Só coisas boas. Estás a gostar de Portugal?", fr: "Que de bonnes choses. Tu aimes le Portugal ?" },
+        { sp: "A", pt: "Adoro. As pessoas são muito simpáticas.", fr: "J'adore. Les gens sont très sympas." },
+        { sp: "B", pt: "Vamos para a mesa. Tens fome?", fr: "Allons à table. Tu as faim ?" },
+        { sp: "A", pt: "Sim, muita! Cheira maravilhosamente.", fr: "Oui, beaucoup ! Ça sent merveilleusement bon." },
+        { sp: "B", pt: "Serve-te. Há mais se quiseres.", fr: "Sers-toi. Il y en a plus si tu veux." },
+        { sp: "A", pt: "Está tudo delicioso. Cozinhas muito bem.", fr: "Tout est délicieux. Tu cuisines très bien." },
+      ],
+    },
+    voicePhrases: [
+      "Muito prazer em conhecer-te.",
+      "Obrigada pelo convite, a vossa casa é linda.",
+      "Estou a gostar muito de Portugal.",
+      "Está tudo delicioso, cozinhas muito bem.",
+    ],
+    rolePlay: "Vous arrivez chez les parents de votre copain pour la première fois. Présentez-vous, complimentez la maison, répondez à « <i>Estás a gostar de Portugal?</i> », puis passez à table en complimentant la cuisine.",
+    blanks: [
+      { tpl: "— Olá, muito [prazer] em [conhecer]-te." },
+      { tpl: "— [Obrigada] pelo [convite]. A vossa casa é [linda]." },
+      { tpl: "— Estou a [gostar] muito de [Portugal]." },
+      { tpl: "— Está tudo [delicioso]. [Cozinhas] muito bem." },
+    ],
+    quiz: [
+      { q: "« Tu en veux plus ? » se dit :", options: ["Tens mais?", "Queres mais?", "Quero mais?", "Há mais?"], correct: 1, explain: "« Queres » = 2e personne du verbe « querer » (vouloir). « Há mais? » (« y en a plus ? ») existe aussi mais c'est une autre question." },
+      { q: "Une femme rassasiée dit :", options: ["Estou cansada, obrigada.", "Estou cheia, obrigada.", "Estou pronta, obrigada.", "Não quero comer."], correct: 1, explain: "« cheia » = pleine (féminin). Pour un homme : « estou cheio »." },
+      { q: "« Há quanto tempo estão juntos? » demande :", options: ["Quelle heure il est", "Depuis combien de temps vous êtes ensemble", "Où vous habitez", "Combien d'enfants vous avez"], correct: 1, explain: "« Há quanto tempo... » = depuis combien de temps. Question quasi inévitable quand on vous présente comme « la copine de »." },
+      { q: "« Bom apetite! » se répond souvent par :", options: ["Bom apetite", "Adeus", "Igualmente", "Está bem"], correct: 2, explain: "« Igualmente » = pareillement / à toi aussi. On peut aussi simplement répéter « Bom apetite »." },
+      { q: "Entre amis, « Conta lá! » veut dire :", options: ["Compte avec moi", "Raconte !", "Là-bas, compte", "Tais-toi"], correct: 1, explain: "« Conta lá! » est familier : « allez, raconte ! ». Le « lá » sert d'intensificateur, pas de lieu." },
+    ],
+    memo: [
+      { pt: "Muito prazer em conhecer-te.", fr: "Ravi(e) de te rencontrer." },
+      { pt: "Obrigada pelo convite.", fr: "Merci pour l'invitation." },
+      { pt: "A vossa casa é linda.", fr: "Votre maison est magnifique." },
+      { pt: "Estás a gostar de Portugal?", fr: "Tu aimes le Portugal ?" },
+      { pt: "Tens fome? / Tens sede?", fr: "Tu as faim ? / soif ?" },
+      { pt: "Está tudo delicioso.", fr: "Tout est délicieux." },
+      { pt: "Estou cheia, obrigada.", fr: "Je suis rassasiée, merci." },
+      { pt: "Beijinhos! Até para a próxima!", fr: "Bisous ! À la prochaine !" },
+    ],
+  },
+
+  alimentacao: {
+    label: "Alimentation",
+    emoji: "🥘",
+    objectifs: [
+      "Nommer les repas, les ingrédients courants et les goûts",
+      "Faire ses courses au marché (mercado) ou à l'épicerie",
+      "Exprimer ses préférences et restrictions alimentaires",
+      "Décrire un plat qu'on aime ou qu'on prépare",
+    ],
+    vocab: [
+      { title: "Les repas et les habitudes", items: [
+        { pt: "o pequeno-almoço", fr: "le petit-déjeuner", ctx: "PT ≠ BR (café da manhã)" },
+        { pt: "o almoço", fr: "le déjeuner", ctx: "≈ 13h au Portugal" },
+        { pt: "o lanche", fr: "le goûter", ctx: "≈ 17h" },
+        { pt: "o jantar", fr: "le dîner", ctx: "≈ 20h–21h" },
+        { pt: "a sobremesa", fr: "le dessert", ctx: "Après le plat" },
+        { pt: "a refeição", fr: "le repas", ctx: "Générique" },
+      ]},
+      { title: "Au marché et à table", items: [
+        { pt: "Queria um quilo de tomates.", fr: "Je voudrais un kilo de tomates.", ctx: "Au mercado" },
+        { pt: "Está maduro?", fr: "C'est mûr ?", ctx: "Fruits" },
+        { pt: "Tem peixe fresco?", fr: "Avez-vous du poisson frais ?", ctx: "Demande" },
+        { pt: "Sou vegetariana.", fr: "Je suis végétarienne.", ctx: "Préférence" },
+        { pt: "Não como carne.", fr: "Je ne mange pas de viande.", ctx: "Restriction" },
+        { pt: "Sou alérgica a frutos secos.", fr: "Je suis allergique aux fruits à coque.", ctx: "Allergie" },
+        { pt: "Adoro / Detesto.", fr: "J'adore / Je déteste.", ctx: "Goûts" },
+        { pt: "Tem alguma coisa sem glúten?", fr: "Vous avez quelque chose sans gluten ?", ctx: "Régime" },
+      ]},
+    ],
+    vocabTip: "🥘 <b>Astuce :</b> au Portugal, le petit déjeuner se dit <b>pequeno-almoço</b> (≠ Brésil : <i>café da manhã</i>). Le <b>bacalhau</b> (morue séchée) a, dit-on, 365 recettes — une par jour de l'année. L'<b>azeite</b> (huile d'olive) est sur toutes les tables.",
+    dialogue: {
+      intro: "📍 <b>Au marché de Campo de Ourique, à Lisbonne</b>",
+      A: { name: "Marie", color: "var(--rouge)" },
+      B: { name: "Vendedor", color: "var(--vert)" },
+      lines: [
+        { sp: "B", pt: "Bom dia! Diga lá, o que vai ser?", fr: "Bonjour ! Allez-y, qu'est-ce que ce sera ?" },
+        { sp: "A", pt: "Bom dia! Queria um quilo de tomates, por favor.", fr: "Bonjour ! Je voudrais un kilo de tomates, s'il vous plaît." },
+        { sp: "B", pt: "Quer maduros para hoje, ou mais verdes?", fr: "Vous les voulez mûrs pour aujourd'hui, ou plus verts ?" },
+        { sp: "A", pt: "Maduros, é para uma salada.", fr: "Mûrs, c'est pour une salade." },
+        { sp: "B", pt: "Aqui tem. Mais alguma coisa?", fr: "Voici. Autre chose ?" },
+        { sp: "A", pt: "Sim, uma alface e quatro laranjas.", fr: "Oui, une laitue et quatre oranges." },
+        { sp: "B", pt: "As laranjas estão muito doces hoje.", fr: "Les oranges sont très sucrées aujourd'hui." },
+        { sp: "A", pt: "Que bom! Tem peixe fresco?", fr: "Tant mieux ! Vous avez du poisson frais ?" },
+        { sp: "B", pt: "Ali ao lado, no peixeiro. Eu só tenho fruta e legumes.", fr: "Juste à côté, chez le poissonnier. Moi je n'ai que fruits et légumes." },
+        { sp: "A", pt: "Está bem. Quanto é tudo?", fr: "Très bien. Combien je vous dois ?" },
+        { sp: "B", pt: "São cinco euros e cinquenta.", fr: "Cinq euros cinquante." },
+        { sp: "A", pt: "Aqui tem. Obrigada e bom dia!", fr: "Voici. Merci et bonne journée !" },
+      ],
+    },
+    voicePhrases: [
+      "Queria um quilo de tomates, por favor.",
+      "Adoro fruta, mas não como carne.",
+      "Tem alguma coisa sem glúten?",
+      "O pequeno-almoço é a minha refeição preferida.",
+    ],
+    rolePlay: "Vous achetez de quoi cuisiner un dîner pour João : demandez des tomates, une laitue, du poisson, du pain. Demandez si c'est frais, puis le prix total.",
+    blanks: [
+      { tpl: "— [Queria] um [quilo] de tomates, por favor." },
+      { tpl: "— Adoro [fruta], mas [não] como carne." },
+      { tpl: "— [Tem] alguma coisa sem [glúten]?" },
+      { tpl: "— [Quanto] é tudo? — São cinco [euros]." },
+    ],
+    quiz: [
+      { q: "« Petit déjeuner » en portugais européen :", options: ["café da manhã", "pequeno-almoço", "almoço pequeno", "matinal"], correct: 1, explain: "« Pequeno-almoço » au Portugal, « café da manhã » au Brésil. Ne pas mélanger !" },
+      { q: "« Je suis végétarienne » :", options: ["Sou vegetariano", "Sou vegetariana", "Estou vegetariana", "Tenho vegetariana"], correct: 1, explain: "Sou (verbe ser) + accord féminin. Être végétarien est permanent, pas un état." },
+      { q: "« O lanche » désigne :", options: ["le déjeuner", "le goûter", "le dîner", "le brunch"], correct: 1, explain: "« O lanche » = le goûter (vers 17h). À ne pas confondre avec l'anglais « lunch »." },
+      { q: "« Está maduro » signifie :", options: ["C'est mûr", "C'est dur", "C'est cru", "C'est cuit"], correct: 0, explain: "« Maduro » = mûr (fruit). Utile au marché." },
+      { q: "« Quanto é? » sert à demander :", options: ["le prix", "le poids", "la quantité", "le temps"], correct: 0, explain: "« Quanto é? » ou « Quanto custa? » = combien ça coûte." },
+    ],
+    memo: [
+      { pt: "O pequeno-almoço / almoço / jantar", fr: "Petit-déj / déjeuner / dîner" },
+      { pt: "Queria um quilo de...", fr: "Je voudrais un kilo de..." },
+      { pt: "Tem peixe fresco?", fr: "Du poisson frais ?" },
+      { pt: "Sou vegetariana.", fr: "Je suis végétarienne." },
+      { pt: "Sou alérgica a...", fr: "Je suis allergique à..." },
+      { pt: "Adoro / Detesto.", fr: "J'adore / Je déteste." },
+      { pt: "Está maduro / fresco / delicioso.", fr: "C'est mûr / frais / délicieux." },
+      { pt: "Quanto é tudo?", fr: "Combien je vous dois ?" },
+    ],
+  },
+
+  estudosTrabalho: {
+    label: "Études & métiers",
+    emoji: "🎓",
+    objectifs: [
+      "Dire ce que vous faites (métier ou études)",
+      "Présenter le métier de vos parents et de vos proches",
+      "Comprendre les questions « Em que trabalhas? », « O que estudas? »",
+      "Parler de vos collègues, horaires, lieu de travail",
+    ],
+    vocab: [
+      { title: "Études et écoles", items: [
+        { pt: "a escola / o liceu", fr: "l'école / le lycée", ctx: "Avant l'université" },
+        { pt: "a universidade", fr: "l'université", ctx: "Supérieur" },
+        { pt: "o curso", fr: "la formation / les études", ctx: "Filière" },
+        { pt: "a licenciatura", fr: "la licence", ctx: "Bac + 3" },
+        { pt: "o mestrado", fr: "le master", ctx: "Bac + 5" },
+        { pt: "Estou no terceiro ano.", fr: "Je suis en 3e année.", ctx: "Univ" },
+        { pt: "Estudo medicina.", fr: "J'étudie la médecine.", ctx: "Filière" },
+      ]},
+      { title: "Métiers et travail", items: [
+        { pt: "Sou professora.", fr: "Je suis professeure.", ctx: "Pas d'article !" },
+        { pt: "médico / médica", fr: "médecin", ctx: "Métier" },
+        { pt: "engenheiro / engenheira", fr: "ingénieur(e)", ctx: "Métier" },
+        { pt: "advogado / advogada", fr: "avocat(e)", ctx: "Métier" },
+        { pt: "arquiteto / arquiteta", fr: "architecte", ctx: "Métier" },
+        { pt: "Trabalho num escritório.", fr: "Je travaille dans un bureau.", ctx: "Lieu" },
+        { pt: "Sou aposentado / aposentada.", fr: "Je suis retraité(e).", ctx: "Parents" },
+        { pt: "Estou desempregada.", fr: "Je suis au chômage.", ctx: "Temporaire → estar" },
+      ]},
+    ],
+    vocabTip: "🎓 <b>Astuce clé :</b> en portugais, <b>pas d'article</b> devant un métier : « <i>Sou professora</i> » (et pas « <i>sou uma professora</i> »). Accord masculin/féminin obligatoire : professor / professor<b>a</b>, médico / médic<b>a</b>, engenheiro / engenheir<b>a</b>.",
+    dialogue: {
+      intro: "📍 <b>Au déjeuner du dimanche, le père de João fait connaissance</b>",
+      A: { name: "Marie", color: "var(--rouge)" },
+      B: { name: "Manuel", color: "var(--vert)" },
+      lines: [
+        { sp: "B", pt: "Então Marie, em que trabalhas?", fr: "Alors Marie, dans quoi travailles-tu ?" },
+        { sp: "A", pt: "Sou designer numa empresa em Paris.", fr: "Je suis designer dans une entreprise à Paris." },
+        { sp: "B", pt: "Que interessante! E gostas do teu trabalho?", fr: "Comme c'est intéressant ! Et tu aimes ton travail ?" },
+        { sp: "A", pt: "Adoro. Tenho colegas simpáticos.", fr: "J'adore. J'ai des collègues sympas." },
+        { sp: "B", pt: "E os teus pais, o que fazem?", fr: "Et tes parents, qu'est-ce qu'ils font ?" },
+        { sp: "A", pt: "A minha mãe é professora e o meu pai é engenheiro.", fr: "Ma mère est professeure et mon père est ingénieur." },
+        { sp: "B", pt: "Têm irmãos?", fr: "Tu as des frères et sœurs ?" },
+        { sp: "A", pt: "Tenho um irmão. Estuda medicina.", fr: "J'ai un frère. Il étudie la médecine." },
+        { sp: "B", pt: "Está na universidade?", fr: "Il est à l'université ?" },
+        { sp: "A", pt: "Sim, está no terceiro ano em Lyon.", fr: "Oui, il est en 3e année à Lyon." },
+        { sp: "B", pt: "Eu sou aposentado, era arquiteto.", fr: "Moi je suis retraité, j'étais architecte." },
+        { sp: "A", pt: "A sério? Que profissão bonita!", fr: "Vraiment ? Quel beau métier !" },
+      ],
+    },
+    voicePhrases: [
+      "Sou designer e trabalho em Paris.",
+      "A minha mãe é professora e o meu pai é engenheiro.",
+      "O meu irmão estuda medicina na universidade.",
+      "Adoro o meu trabalho, tenho colegas simpáticos.",
+    ],
+    rolePlay: "Présentez votre situation RÉELLE : votre métier, celui de votre mère et de votre père, et ce que font vos frères/sœurs. Adaptez le dialogue avec vos vraies professions.",
+    blanks: [
+      { tpl: "— [Sou] designer numa [empresa] em Paris." },
+      { tpl: "— A minha [mãe] é professora, o meu [pai] é engenheiro." },
+      { tpl: "— O meu irmão [estuda] medicina na [universidade]." },
+      { tpl: "— Gostas do teu [trabalho]? — Adoro, [tenho] colegas simpáticos." },
+    ],
+    quiz: [
+      { q: "« Je suis professeure » :", options: ["Sou uma professora", "Sou professora", "Sou a professora", "Estou professora"], correct: 1, explain: "Pas d'article devant un métier ! « Sou professora » directement." },
+      { q: "« Em que trabalhas? » demande :", options: ["ton horaire", "dans quoi tu travailles (ton métier)", "ton salaire", "ton entreprise"], correct: 1, explain: "Littéralement « dans quoi tu travailles ». C'est LA question pour le métier." },
+      { q: "« Estou no terceiro ano » :", options: ["Je suis le n°3", "Je suis en 3e année", "J'ai 3 ans", "Ça fait 3 ans"], correct: 1, explain: "Estar + no/na + numéro + ano = être en X année (études)." },
+      { q: "« Aposentado » =", options: ["Marié", "Retraité", "Au chômage", "Indépendant"], correct: 1, explain: "Aposentado = retraité. Au Portugal on dit aussi « reformado »." },
+      { q: "Pourquoi « ESTOU desempregada » et pas « SOU desempregada » ?", options: ["Pour faire plus poli", "Parce que c'est temporaire (estar)", "Parce que c'est obligatoire", "Parce que c'est familier"], correct: 1, explain: "Ser = identité permanente, estar = état temporaire. Le chômage est vu comme passager." },
+    ],
+    memo: [
+      { pt: "Sou ___ (designer, professora...)", fr: "Je suis ___" },
+      { pt: "Trabalho como ___ numa empresa.", fr: "Je travaille comme ___" },
+      { pt: "A minha mãe é ___, o meu pai é ___.", fr: "Ma mère / mon père est ___" },
+      { pt: "O meu irmão estuda ___.", fr: "Mon frère étudie ___" },
+      { pt: "Estou no ___ ano de universidade.", fr: "Je suis en ___ année" },
+      { pt: "Gostas do teu trabalho?", fr: "Tu aimes ton travail ?" },
+      { pt: "Sou aposentado/a.", fr: "Je suis retraité(e)." },
+      { pt: "Estou desempregada.", fr: "Je suis au chômage." },
+    ],
+  },
+
+  viagem: {
+    label: "Voyage",
+    emoji: "✈️",
+    objectifs: [
+      "Acheter un billet de train, de bus ou d'avion",
+      "Comprendre les horaires, les annonces de retard",
+      "Réserver une chambre d'hôtel",
+      "Demander des recommandations touristiques",
+    ],
+    vocab: [
+      { title: "Transports et billets", items: [
+        { pt: "o avião", fr: "l'avion", ctx: "Voyage" },
+        { pt: "o comboio", fr: "le train", ctx: "PT ≠ BR (trem)" },
+        { pt: "o autocarro", fr: "le bus", ctx: "PT ≠ BR (ônibus)" },
+        { pt: "o táxi", fr: "le taxi", ctx: "Transport" },
+        { pt: "o bilhete", fr: "le billet", ctx: "Achat" },
+        { pt: "ida e volta / só ida", fr: "aller-retour / aller simple", ctx: "Type de billet" },
+        { pt: "a partida / a chegada", fr: "le départ / l'arrivée", ctx: "Horaire" },
+        { pt: "Está atrasado.", fr: "Il/Elle est en retard.", ctx: "Annonce" },
+      ]},
+      { title: "Hôtel et tourisme", items: [
+        { pt: "Tem quartos livres?", fr: "Avez-vous des chambres libres ?", ctx: "À l'hôtel" },
+        { pt: "um quarto duplo / individual", fr: "chambre double / simple", ctx: "Type" },
+        { pt: "com pequeno-almoço incluído", fr: "petit-déj inclus", ctx: "Forfait" },
+        { pt: "Pode recomendar-me um sítio?", fr: "Pouvez-vous me recommander un lieu ?", ctx: "Touriste" },
+        { pt: "o castelo", fr: "le château", ctx: "Visite" },
+        { pt: "a igreja", fr: "l'église", ctx: "Visite" },
+        { pt: "o miradouro", fr: "le belvédère", ctx: "Lisbonne / Porto" },
+        { pt: "A que horas abre / fecha?", fr: "Ça ouvre / ferme à quelle heure ?", ctx: "Pratique" },
+      ]},
+    ],
+    vocabTip: "✈️ <b>Attention PT vs BR :</b> au Portugal — <b>comboio</b> (train), <b>autocarro</b> (bus), <b>pequeno-almoço</b>. Au Brésil — <b>trem</b>, <b>ônibus</b>, <b>café da manhã</b>. Si vous dites « trem » au Portugal, on vous comprendra mais on souriera.",
+    dialogue: {
+      intro: "📍 <b>À la gare de Santa Apolónia, à Lisbonne</b>",
+      A: { name: "Marie", color: "var(--rouge)" },
+      B: { name: "Bilheteira", color: "var(--vert)" },
+      lines: [
+        { sp: "A", pt: "Bom dia. Queria um bilhete para o Porto, por favor.", fr: "Bonjour. Je voudrais un billet pour Porto, s'il vous plaît." },
+        { sp: "B", pt: "Para quando?", fr: "Pour quand ?" },
+        { sp: "A", pt: "Para amanhã de manhã.", fr: "Pour demain matin." },
+        { sp: "B", pt: "Ida e volta ou só ida?", fr: "Aller-retour ou aller simple ?" },
+        { sp: "A", pt: "Ida e volta, por favor.", fr: "Aller-retour, s'il vous plaît." },
+        { sp: "B", pt: "Há um comboio às oito e meia e outro às dez.", fr: "Il y a un train à 8h30 et un autre à 10h." },
+        { sp: "A", pt: "O das dez chega a que horas ao Porto?", fr: "Celui de 10h arrive à quelle heure à Porto ?" },
+        { sp: "B", pt: "Chega às doze e meia.", fr: "Il arrive à 12h30." },
+        { sp: "A", pt: "Está bem, o das dez. Segunda classe.", fr: "Très bien, celui de 10h. Seconde classe." },
+        { sp: "B", pt: "São vinte e oito euros.", fr: "Cela fait 28 euros." },
+        { sp: "A", pt: "Pago com cartão. E qual é a plataforma?", fr: "Je paie par carte. Et quel est le quai ?" },
+        { sp: "B", pt: "Plataforma três. Boa viagem!", fr: "Quai 3. Bon voyage !" },
+      ],
+    },
+    voicePhrases: [
+      "Queria um bilhete para o Porto, ida e volta.",
+      "A que horas parte o comboio?",
+      "Pode recomendar-me um sítio para visitar?",
+      "O voo está atrasado?",
+    ],
+    rolePlay: "Vous êtes à la gare et voulez aller à Coimbra. Demandez un aller-retour pour demain, choisissez entre deux horaires, et payez par carte.",
+    blanks: [
+      { tpl: "— Queria um [bilhete] para o Porto, [ida] e volta." },
+      { tpl: "— [A] que horas parte o [comboio]?" },
+      { tpl: "— [Primeira] ou [segunda] classe?" },
+      { tpl: "— Pode [recomendar]-me um sítio para [visitar]?" },
+    ],
+    quiz: [
+      { q: "« Le train » en portugais européen :", options: ["O trem", "O comboio", "A carruagem", "O caminho-de-ferro"], correct: 1, explain: "« Comboio » au Portugal, « trem » au Brésil. La différence PT/BR la plus fréquente." },
+      { q: "« Ida e volta » =", options: ["Aller simple", "Aller-retour", "Demi-tour", "Trajet rapide"], correct: 1, explain: "Littéralement « aller et retour ». Inverse : « só ida »." },
+      { q: "« O autocarro » est :", options: ["Une voiture", "Un bus", "Un taxi", "Un train"], correct: 1, explain: "Au Portugal : autocarro. Au Brésil : ônibus." },
+      { q: "« O voo está atrasado » :", options: ["Le vol est annulé", "Le vol est en retard", "Le vol est complet", "Le vol est en avance"], correct: 1, explain: "« Atrasado » = en retard. « Cancelado » = annulé." },
+      { q: "« Tem quartos livres? » demande :", options: ["Des chambres disponibles", "Des chambres gratuites", "Des chambres ouvertes", "Des chambres vides"], correct: 0, explain: "« Livre » = libre/disponible (pas gratuit = « grátis »)." },
+    ],
+    memo: [
+      { pt: "Queria um bilhete para ___.", fr: "Je voudrais un billet pour ___" },
+      { pt: "Ida e volta / só ida.", fr: "Aller-retour / aller simple." },
+      { pt: "A que horas parte / chega?", fr: "Ça part / arrive à quelle heure ?" },
+      { pt: "O comboio / o avião / o autocarro.", fr: "Le train / l'avion / le bus." },
+      { pt: "Está atrasado.", fr: "C'est en retard." },
+      { pt: "Tem quartos livres?", fr: "Vous avez des chambres libres ?" },
+      { pt: "Um quarto duplo, por favor.", fr: "Une chambre double, SVP." },
+      { pt: "Pode recomendar-me?", fr: "Pouvez-vous me recommander ?" },
+    ],
+  },
+
+  aniversario: {
+    label: "Anniversaire", emoji: "🎂",
+    objectifs: [
+      "Souhaiter joyeux anniversaire et féliciter à la portugaise",
+      "Demander et dire un âge",
+      "Offrir un cadeau avec les bonnes formules de politesse",
+      "Comprendre les traditions (bolo, velas, parabéns)",
+    ],
+    vocab: [
+      { title: "Souhaiter et féliciter", items: [
+        { pt: "Parabéns!", fr: "Félicitations ! / Joyeux anniversaire !", ctx: "Universel" },
+        { pt: "Feliz aniversário!", fr: "Joyeux anniversaire !", ctx: "Plus formel" },
+        { pt: "Muitos parabéns para ti.", fr: "Bon anniversaire à toi.", ctx: "Chaleureux" },
+        { pt: "Quantos anos fazes hoje?", fr: "Tu as quel âge aujourd'hui ?", ctx: "À demander" },
+        { pt: "Faço trinta anos.", fr: "Je fête mes 30 ans.", ctx: "Réponse" },
+        { pt: "Tenho trinta anos.", fr: "J'ai 30 ans.", ctx: "État durable → ter" },
+        { pt: "É uma idade redonda!", fr: "C'est un âge rond !", ctx: "Pour 20, 30, 40..." },
+      ]},
+      { title: "Cadeaux, gâteau, fête", items: [
+        { pt: "Trouxe-te um pequeno presente.", fr: "Je t'ai apporté un petit cadeau.", ctx: "À l'arrivée" },
+        { pt: "Espero que gostes.", fr: "J'espère que ça te plaira.", ctx: "En donnant" },
+        { pt: "Não era preciso!", fr: "Il ne fallait pas !", ctx: "Réponse polie" },
+        { pt: "O bolo de aniversário", fr: "Le gâteau d'anniversaire", ctx: "Tradition" },
+        { pt: "Soprar as velas.", fr: "Souffler les bougies.", ctx: "Rituel" },
+        { pt: "Fazer um desejo.", fr: "Faire un vœu.", ctx: "Avant de souffler" },
+        { pt: "Vamos cantar os parabéns!", fr: "Chantons « parabéns » !", ctx: "Chanson rituelle" },
+        { pt: "Saúde! / À tua saúde!", fr: "Santé ! / À ta santé !", ctx: "Quand on trinque" },
+      ]},
+    ],
+    vocabTip: "🎂 <b>Tradition portugaise :</b> on chante <b>« Parabéns a Você »</b> (la même mélodie que <i>Happy Birthday</i>) en battant des mains à la fin. Avant de souffler les bougies, on <b>fait un vœu</b> en silence. Souvent c'est la personne fêtée qui invite et qui organise — différent de la France.",
+    dialogue: {
+      intro: "📍 <b>Chez la famille de João — c'est l'anniversaire de Tiago, son frère</b>",
+      A: { name: "Marie", color: "var(--rouge)" },
+      B: { name: "Tiago", color: "var(--vert)" },
+      lines: [
+        { sp: "A", pt: "Olá Tiago! Parabéns! Feliz aniversário!", fr: "Salut Tiago ! Félicitations ! Joyeux anniversaire !" },
+        { sp: "B", pt: "Obrigado, Marie! Que bom que vieste.", fr: "Merci Marie ! C'est super que tu sois venue." },
+        { sp: "A", pt: "Trouxe-te um pequeno presente. Espero que gostes.", fr: "Je t'ai apporté un petit cadeau. J'espère que ça te plaira." },
+        { sp: "B", pt: "Não era preciso! Mas obrigado, és uma querida.", fr: "Il ne fallait pas ! Mais merci, tu es adorable." },
+        { sp: "A", pt: "Quantos anos fazes hoje?", fr: "Tu as quel âge aujourd'hui ?" },
+        { sp: "B", pt: "Faço trinta. É uma idade redonda!", fr: "J'en fais 30. C'est un âge rond !" },
+        { sp: "A", pt: "Parabéns! Como vais celebrar?", fr: "Félicitations ! Comment vas-tu fêter ça ?" },
+        { sp: "B", pt: "A minha mãe fez um bolo. Vamos cantar os parabéns agora.", fr: "Ma mère a fait un gâteau. On va chanter « parabéns » maintenant." },
+        { sp: "A", pt: "Que bom! Sopras as velas e fazes um desejo?", fr: "Super ! Tu souffles les bougies et tu fais un vœu ?" },
+        { sp: "B", pt: "Claro, é tradição. Em França também?", fr: "Bien sûr, c'est la tradition. En France aussi ?" },
+        { sp: "A", pt: "Sim, igual. Vou cantar contigo!", fr: "Oui, pareil. Je vais chanter avec toi !" },
+        { sp: "B", pt: "Boa! Vem cá, à minha saúde!", fr: "Génial ! Viens là, à ma santé !" },
+      ],
+    },
+    voicePhrases: [
+      "Parabéns, Tiago! Feliz aniversário!",
+      "Trouxe-te um pequeno presente.",
+      "Quantos anos fazes hoje?",
+      "Vamos cantar os parabéns!",
+    ],
+    rolePlay: "Vous arrivez à l'anniversaire d'un ami portugais. Saluez, souhaitez « parabéns », offrez votre cadeau avec une formule polie, demandez son âge, complimentez le gâteau, et préparez-vous à chanter.",
+    blanks: [
+      { tpl: "— Olá! [Parabéns]! Feliz [aniversário]!" },
+      { tpl: "— [Trouxe]-te um pequeno [presente]. Espero que [gostes]." },
+      { tpl: "— [Quantos] anos [fazes]? — Faço trinta." },
+      { tpl: "— Vamos [cantar] os parabéns e [soprar] as velas." },
+    ],
+    quiz: [
+      { q: "« Joyeux anniversaire ! » :", options: ["Bom aniversário", "Feliz aniversário", "Aniversário feliz", "Parabéns aniversário"], correct: 1, explain: "« Feliz aniversário » (formel). À l'oral, on dit souvent juste « Parabéns! » qui marche aussi." },
+      { q: "« Parabéns » signifie :", options: ["Bonjour", "Félicitations / Joyeux anniversaire", "Au revoir", "Bonne chance"], correct: 1, explain: "Mot multi-usage : pour féliciter (réussite, mariage, naissance...) et pour l'anniversaire." },
+      { q: "« Quantos anos fazes? » demande :", options: ["Ton prénom", "Ton âge", "Ta nationalité", "Ton métier"], correct: 1, explain: "Littéralement « Combien d'années tu fais ? » — formule typique pour l'âge en portugais." },
+      { q: "« J'ai 30 ans » se dit :", options: ["Tenho trinta anos", "Sou trinta", "Faço trinta", "Estou trinta"], correct: 0, explain: "« Ter + nombre + anos » = avoir X ans. « Faço trinta » = « j'en fais 30 » (le jour anniversaire)." },
+      { q: "Avant de souffler les bougies, on :", options: ["Fait un vœu (fazer um desejo)", "Part vite", "Mange d'abord", "Pas de tradition"], correct: 0, explain: "« Fazer um desejo » avant de « soprar as velas » — tradition partagée avec la France." },
+    ],
+    memo: [
+      { pt: "Parabéns! Feliz aniversário!", fr: "Félicitations ! Joyeux anniversaire !" },
+      { pt: "Quantos anos fazes?", fr: "Tu as quel âge ?" },
+      { pt: "Tenho 30 anos. / Faço 30.", fr: "J'ai 30 ans. / J'en fais 30." },
+      { pt: "Trouxe-te um pequeno presente.", fr: "Je t'ai apporté un cadeau." },
+      { pt: "Vamos cantar os parabéns!", fr: "Chantons l'anniversaire !" },
+      { pt: "Soprar as velas, fazer um desejo.", fr: "Souffler les bougies, faire un vœu." },
+      { pt: "O bolo, a festa, os convidados.", fr: "Le gâteau, la fête, les invités." },
+      { pt: "À tua saúde!", fr: "À ta santé !" },
+    ],
+  },
+
+  aquario: {
+    label: "Aquarium", emoji: "🐠",
+    objectifs: [
+      "Acheter des billets pour l'Oceanário de Lisbonne",
+      "Nommer les principaux animaux marins",
+      "Demander une visite guidée et des horaires",
+      "Réagir à voix haute devant les bassins (mignon, énorme, magique...)",
+    ],
+    vocab: [
+      { title: "À la billetterie & infos pratiques", items: [
+        { pt: "o oceanário / o aquário", fr: "l'aquarium / l'océanarium", ctx: "Lisbonne = Oceanário" },
+        { pt: "Quanto custa o bilhete?", fr: "Combien coûte le billet ?", ctx: "Prix" },
+        { pt: "Há desconto para estudantes?", fr: "Tarif étudiant ?", ctx: "Réduction" },
+        { pt: "Comprei o bilhete online.", fr: "J'ai acheté le billet en ligne.", ctx: "Pratique" },
+        { pt: "A que horas abre / fecha?", fr: "Ça ouvre / ferme à quelle heure ?", ctx: "Horaires" },
+        { pt: "Há visita guiada?", fr: "Y a-t-il une visite guidée ?", ctx: "Demande" },
+        { pt: "Em português ou em inglês?", fr: "En portugais ou en anglais ?", ctx: "Langue" },
+        { pt: "Tem audioguia?", fr: "Avez-vous un audioguide ?", ctx: "Visite libre" },
+        { pt: "Onde fica a entrada / a saída?", fr: "Où est l'entrée / la sortie ?", ctx: "Orientation" },
+        { pt: "Onde é a casa de banho?", fr: "Où sont les toilettes ?", ctx: "Pratique" },
+        { pt: "A loja de recordações", fr: "La boutique souvenirs", ctx: "À la sortie" },
+        { pt: "Há uma cafetaria?", fr: "Y a-t-il une cafétéria ?", ctx: "Pause" },
+      ]},
+      { title: "Bassins, espaces et personnel", items: [
+        { pt: "o tanque principal", fr: "le bassin principal", ctx: "Le plus grand" },
+        { pt: "o oceano global", fr: "l'océan central", ctx: "Star de l'Oceanário" },
+        { pt: "o túnel", fr: "le tunnel sous-marin", ctx: "Vue à 360°" },
+        { pt: "a exposição temporária", fr: "l'exposition temporaire", ctx: "Saisonnier" },
+        { pt: "o recife de coral", fr: "le récif corallien", ctx: "Zone tropicale" },
+        { pt: "o ecossistema", fr: "l'écosystème", ctx: "Habitat naturel" },
+        { pt: "as algas", fr: "les algues", ctx: "Décor des bassins" },
+        { pt: "a água salgada / doce", fr: "eau salée / douce", ctx: "Type d'eau" },
+        { pt: "o mergulhador", fr: "le plongeur", ctx: "Dans le bassin" },
+        { pt: "o tratador", fr: "le soigneur", ctx: "Nourrit les animaux" },
+        { pt: "a hora da alimentação", fr: "l'heure du nourrissage", ctx: "Souvent en spectacle" },
+      ]},
+      { title: "Les animaux marins", items: [
+        { pt: "os peixes (tropicais)", fr: "les poissons (tropicaux)", ctx: "Générique" },
+        { pt: "os tubarões", fr: "les requins", ctx: "Pluriel en -ões" },
+        { pt: "os pinguins", fr: "les pingouins / manchots", ctx: "Vedettes de l'Oceanário" },
+        { pt: "as águas-vivas / as medusas", fr: "les méduses", ctx: "Magique en lumière bleue" },
+        { pt: "os polvos", fr: "les poulpes", ctx: "Très intelligents" },
+        { pt: "as lontras (marinhas)", fr: "les loutres (de mer)", ctx: "Ludiques, sur le dos" },
+        { pt: "as tartarugas marinhas", fr: "les tortues marines", ctx: "Géantes, lentes" },
+        { pt: "os golfinhos / as baleias", fr: "les dauphins / baleines", ctx: "Pas captifs au Portugal" },
+        { pt: "as raias", fr: "les raies", ctx: "Planent dans l'eau" },
+        { pt: "os cavalos-marinhos", fr: "les hippocampes", ctx: "Litt. « chevaux de mer »" },
+        { pt: "as estrelas-do-mar", fr: "les étoiles de mer", ctx: "Litt. « étoiles de mer »" },
+        { pt: "os caranguejos", fr: "les crabes", ctx: "Crustacé" },
+        { pt: "as focas", fr: "les phoques", ctx: "Mammifère marin" },
+        { pt: "os corais", fr: "les coraux", ctx: "Habitat tropical" },
+      ]},
+      { title: "Réactions, verbes et photos", items: [
+        { pt: "Que lindo!", fr: "Comme c'est beau !", ctx: "Universel" },
+        { pt: "Que fofo!", fr: "Comme c'est mignon !", ctx: "Pour les petits" },
+        { pt: "Que enorme!", fr: "Comme c'est énorme !", ctx: "Pour les requins" },
+        { pt: "Que estranho!", fr: "Comme c'est étrange !", ctx: "Polvo, medusa" },
+        { pt: "Olha como nada rápido!", fr: "Regarde comme il nage vite !", ctx: "Observation" },
+        { pt: "Está a dormir / a comer.", fr: "Il dort / il mange.", ctx: "Description" },
+        { pt: "nadar / mergulhar / flutuar", fr: "nager / plonger / flotter", ctx: "Verbes clés" },
+        { pt: "esconder-se", fr: "se cacher", ctx: "Polvo, moreia" },
+        { pt: "Posso tirar uma foto?", fr: "Je peux prendre une photo ?", ctx: "Politesse" },
+        { pt: "Pode tirar-nos uma foto?", fr: "Pouvez-vous nous prendre en photo ?", ctx: "À João + Marie" },
+        { pt: "Sem flash, por favor.", fr: "Sans flash, s'il vous plaît.", ctx: "Règle des aquariums" },
+      ]},
+    ],
+    vocabTip: "🐟 <b>Bon à savoir :</b> l'<b>Oceanário de Lisboa</b> au Parque das Nações est l'un des plus grands d'Europe — 8 000 animaux, 500 espèces. Le mot <b>polvo</b> (poulpe) se prononce « POL-vou ». Les mots en <b>-ão</b> font leur pluriel en <b>-ões</b> : tubarão → tubarões.",
+    dialogue: {
+      intro: "📍 <b>À l'Oceanário de Lisboa, avec João</b>",
+      A: { name: "Marie", color: "var(--rouge)" },
+      B: { name: "Bilheteiro", color: "var(--vert)" },
+      lines: [
+        { sp: "A", pt: "Olá! Quanto custam dois bilhetes, por favor?", fr: "Bonjour ! Combien coûtent deux billets, SVP ?" },
+        { sp: "B", pt: "Adultos é vinte e cinco euros cada. Tem desconto?", fr: "Adultes c'est 25 euros chacun. Vous avez une réduction ?" },
+        { sp: "A", pt: "Não. Dois adultos, então.", fr: "Non. Deux adultes alors." },
+        { sp: "B", pt: "São cinquenta euros. Há visita guiada às onze e meia, em inglês.", fr: "Ça fait 50 euros. Il y a une visite guidée à 11h30, en anglais." },
+        { sp: "A", pt: "Em inglês está ótimo. Onde fica a entrada?", fr: "En anglais c'est parfait. Où est l'entrée ?" },
+        { sp: "B", pt: "Ali à direita. Aqui têm o mapa.", fr: "Là-bas à droite. Voici le plan." },
+        { sp: "A", pt: "Obrigada! João, olha — os tubarões! Que enormes!", fr: "Merci ! João, regarde — les requins ! Comme ils sont énormes !" },
+        { sp: "B", pt: "E ali estão os pinguins. Que fofos!", fr: "Et là il y a les pingouins. Comme ils sont mignons !" },
+        { sp: "A", pt: "Adoro as águas-vivas, parecem mágicas.", fr: "J'adore les méduses, elles ont l'air magiques." },
+        { sp: "B", pt: "E olha o polvo gigante. Está acordado!", fr: "Et regarde le poulpe géant. Il est réveillé !" },
+        { sp: "A", pt: "Posso tirar uma foto contigo aqui?", fr: "Je peux prendre une photo avec toi ici ?" },
+        { sp: "B", pt: "Claro! Em frente do tanque dos tubarões. Que dia maravilhoso!", fr: "Bien sûr ! Devant le bassin des requins. Quelle belle journée !" },
+      ],
+    },
+    voicePhrases: [
+      "Quanto custam dois bilhetes para o oceanário?",
+      "Olha os tubarões! Que enormes!",
+      "Os pinguins são tão fofos.",
+      "Posso tirar uma foto, por favor?",
+    ],
+    rolePlay: "Vous visitez l'Oceanário de Lisboa avec João. Achetez 2 billets, demandez s'il y a une visite guidée, où est l'entrée, puis commentez à voix haute trois animaux différents (un mignon, un énorme, un que vous adorez).",
+    blanks: [
+      { tpl: "— [Quanto] custam dois [bilhetes]?" },
+      { tpl: "— Há [visita] guiada em [inglês]?" },
+      { tpl: "— Olha os [tubarões]! Que [enormes]!" },
+      { tpl: "— [Posso] tirar uma [foto]?" },
+    ],
+    quiz: [
+      { q: "« Le requin » :", options: ["o tubaron", "o tubarão", "o tuborão", "o tibarão"], correct: 1, explain: "« Tubarão » — accent sur le « ão » nasal final." },
+      { q: "Pluriel de « tubarão » :", options: ["tubarãos", "tubarões", "tubaranos", "tubarãoes"], correct: 1, explain: "Règle : la plupart des mots en -ão font leur pluriel en -ões (mão → mãos est une exception)." },
+      { q: "L'Oceanário de Lisbonne se trouve à :", options: ["Sintra", "Cascais", "Parque das Nações", "Belém"], correct: 2, explain: "Parque das Nações — quartier construit pour l'Expo'98, accessible par la ligne rouge du métro." },
+      { q: "« Que fofo! » signifie :", options: ["Comme c'est cher !", "Comme c'est mignon !", "Comme c'est grand !", "Comme c'est étrange !"], correct: 1, explain: "« Fofo » = mignon, doux, attendrissant. Pour un bébé, un chiot, ou un pingouin." },
+      { q: "« Posso tirar uma foto? » :", options: ["Puis-je prendre une photo ?", "Puis-je supprimer une photo ?", "Puis-je vendre une photo ?", "Puis-je voir une photo ?"], correct: 0, explain: "« Tirar uma foto » = prendre une photo (litt. « tirer une photo »)." },
+    ],
+    memo: [
+      { pt: "O oceanário / o aquário", fr: "L'aquarium" },
+      { pt: "Quanto custa o bilhete?", fr: "Combien coûte le billet ?" },
+      { pt: "Há desconto para estudantes?", fr: "Tarif étudiant ?" },
+      { pt: "Há visita guiada?", fr: "Visite guidée ?" },
+      { pt: "Os tubarões, os pinguins, as águas-vivas, os polvos.", fr: "Requins, pingouins, méduses, poulpes." },
+      { pt: "Que fofo! / Que enorme!", fr: "Comme c'est mignon ! / énorme !" },
+      { pt: "Posso tirar uma foto?", fr: "Je peux prendre une photo ?" },
+      { pt: "Que dia maravilhoso!", fr: "Quelle belle journée !" },
+    ],
+  },
+};
+
+// ====================================================================
+// STATE
+// ====================================================================
+let currentTab = 0;
+let currentThemeId = "apresentacoes";
+const visited = new Set([0]);
+const quizAnswers = {};
+
+// ====================================================================
+// AUDIO (TTS)
+// ====================================================================
+let ptVoice = null;
+function loadVoices() {
+  const voices = speechSynthesis.getVoices();
+  ptVoice = voices.find(v => v.lang === "pt-PT")
+         || voices.find(v => v.lang.startsWith("pt-PT"))
+         || voices.find(v => v.lang.startsWith("pt"))
+         || null;
+  if (!ptVoice && voices.length > 0) {
+    document.getElementById("noVoice").classList.remove("hidden");
+  }
+}
+if ("speechSynthesis" in window) {
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+function speak(text, onEnd) {
+  if (!("speechSynthesis" in window)) { onEnd && onEnd(); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  if (ptVoice) u.voice = ptVoice;
+  u.lang = "pt-PT";
+  u.rate = 0.9;
+  u.pitch = 1;
+  u.onend = () => onEnd && onEnd();
+  u.onerror = () => onEnd && onEnd();
+  speechSynthesis.speak(u);
+}
+
+// ====================================================================
+// SPEECH RECOGNITION
+// ====================================================================
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const hasSR = !!SR;
+if (!hasSR) document.getElementById("noSpeechRec").classList.remove("hidden");
+
+let recogActive = null;
+function listen(targetText, onResult) {
+  if (!hasSR) { onResult({ error: "not_supported" }); return; }
+  if (recogActive) { recogActive.abort(); recogActive = null; }
+  const rec = new SR();
+  rec.lang = "pt-PT";
+  rec.interimResults = false;
+  rec.maxAlternatives = 3;
+  rec.continuous = false;
+  recogActive = rec;
+  let finished = false;
+  rec.onresult = (e) => {
+    finished = true;
+    const alternatives = Array.from(e.results[0]).map(a => a.transcript);
+    const best = pickBestAlternative(alternatives, targetText);
+    onResult({ heard: best.text, score: best.score, alternatives });
+  };
+  rec.onerror = (e) => {
+    finished = true;
+    onResult({ error: e.error });
+  };
+  rec.onend = () => {
+    recogActive = null;
+    if (!finished) onResult({ error: "no_speech" });
+  };
+  try { rec.start(); } catch (_) { onResult({ error: "start_failed" }); }
+  return rec;
+}
+
+function normalize(s) {
+  return (s || "")
+    .toLowerCase()
+    .normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function similarity(a, b) {
+  const A = normalize(a), B = normalize(b);
+  if (!A || !B) return 0;
+  if (A === B) return 1;
+  const m = A.length, n = B.length;
+  const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) dp[i][0] = i;
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      dp[i][j] = A[i - 1] === B[j - 1]
+        ? dp[i - 1][j - 1]
+        : 1 + Math.min(dp[i - 1][j - 1], dp[i - 1][j], dp[i][j - 1]);
+    }
+  }
+  return 1 - dp[m][n] / Math.max(m, n);
+}
+
+function pickBestAlternative(alts, target) {
+  let best = { text: alts[0] || "", score: 0 };
+  for (const a of alts) {
+    const s = similarity(a, target);
+    if (s > best.score) best = { text: a, score: s };
+  }
+  return best;
+}
+
+function scoreToClass(s) {
+  if (s >= 0.78) return "good";
+  if (s >= 0.55) return "close";
+  return "bad";
+}
+function scoreToLabel(s) {
+  if (s >= 0.78) return "✓ Bonne prononciation";
+  if (s >= 0.55) return "≈ Presque ! Réessayez en articulant.";
+  return "✗ Difficile à reconnaître. Réessayez.";
+}
+
+// ====================================================================
+// ICONS
+// ====================================================================
+const playIcon = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+const micIcon = '<svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>';
+const skipIcon = '<svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zm10 0V6h-2v12h2z"/></svg>';
+
+// ====================================================================
+// RENDER
+// ====================================================================
+function theme() { return themes[currentThemeId]; }
+
+function phraseRow(p) {
+  const safe = p.pt.replace(/"/g, "&quot;");
+  return `
+    <div class="phrase" data-target="${safe}">
+      <div class="pt">${p.pt}</div>
+      <button class="icon-btn play-btn" data-action="speak" data-text="${safe}" aria-label="Écouter">${playIcon}</button>
+      ${hasSR ? `<button class="icon-btn mic-btn" data-action="listen" data-text="${safe}" aria-label="Dire">${micIcon}</button>` : ""}
+      <div>
+        <div class="fr">${p.fr}</div>
+        <div class="context">${p.ctx}</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderPhrases(targetId, list) {
+  const target = document.getElementById(targetId);
+  if (!target) return;
+  target.innerHTML = list.map(phraseRow).join("");
+}
+
+function renderTabs() {
+  document.getElementById("tabs").innerHTML = tabs.map(t => `
+    <button class="tab ${t.id === currentTab ? 'active' : ''} ${visited.has(t.id) && t.id !== currentTab ? 'done' : ''}" data-tab="${t.id}">
+      <span class="tab-num">${t.id}</span>${t.short}
+    </button>
+  `).join("");
+}
+
+function renderThemeBadge() {
+  const t = theme();
+  document.getElementById("themeBadge").innerHTML =
+    `<span class="em">${t.emoji}</span><span>Thème : ${t.label}</span>`;
+}
+
+function renderLocalPickers() {
+  const html =
+    `<span class="label">Changer de thème</span>` +
+    Object.entries(themes).map(([id, t]) => `
+      <button class="local-theme-btn ${id === currentThemeId ? 'active' : ''}" data-theme="${id}">
+        <span>${t.emoji}</span><span>${t.label}</span>
+      </button>
+    `).join("");
+  document.querySelectorAll(".local-theme-picker[data-local-picker]").forEach(el => {
+    el.innerHTML = html;
+  });
+}
+
+function renderObjectifs() {
+  const t = theme();
+  document.getElementById("objectifsContent").innerHTML = `
+    <p>Thème : <b>${t.emoji} ${t.label}</b>. À la fin de cette leçon de 30 minutes, vous saurez :</p>
+    <ul style="margin: 10px 0 10px 22px;">
+      ${t.objectifs.map(o => `<li style="margin-bottom: 4px;">${o}</li>`).join("")}
+    </ul>
+  `;
+}
+
+function renderVocab() {
+  const t = theme();
+  document.getElementById("vocabContainer").innerHTML = t.vocab.map((group, i) => `
+    <h3>${group.title}</h3>
+    <div class="phrase-grid" id="vocab-grid-${i}"></div>
+  `).join("");
+  t.vocab.forEach((g, i) => renderPhrases(`vocab-grid-${i}`, g.items));
+  document.getElementById("vocabTip").innerHTML = t.vocabTip;
+}
+
+function renderSounds() {
+  document.getElementById("soundGrid").innerHTML = sounds.map(s => `
+    <div class="sound-card" data-action="speak" data-text="${s.sample}">
+      <div class="sym">${s.sym}</div>
+      <div class="ipa">${s.ipa}</div>
+      <div class="ex">${s.ex}</div>
+      <div class="hint">${s.hint}</div>
+    </div>
+  `).join("");
+}
+
+function renderDrills() {
+  document.getElementById("drillList").innerHTML = drills.map((d, i) => `
+    <li data-target="${d.replace(/"/g, "&quot;")}">
+      <button class="icon-btn play-btn" data-action="speak" data-text="${d.replace(/"/g, "&quot;")}" aria-label="Écouter">${playIcon}</button>
+      ${hasSR ? `<button class="icon-btn mic-btn" data-action="listen" data-text="${d.replace(/"/g, "&quot;")}" aria-label="Dire">${micIcon}</button>` : ""}
+      <span class="phrase-text">${d}</span>
+      <div class="check" data-toggle="check"></div>
+    </li>
+  `).join("");
+}
+
+function renderVoiceList() {
+  const t = theme();
+  document.getElementById("voiceList").innerHTML = t.voicePhrases.map((p, i) => `
+    <li data-target="${p.replace(/"/g, "&quot;")}">
+      <button class="icon-btn play-btn" data-action="speak" data-text="${p.replace(/"/g, "&quot;")}" aria-label="Écouter">${playIcon}</button>
+      ${hasSR ? `<button class="icon-btn mic-btn" data-action="listen" data-text="${p.replace(/"/g, "&quot;")}" aria-label="Dire">${micIcon}</button>` : ""}
+      <span class="phrase-text">${p}</span>
+      <div class="check" data-toggle="check"></div>
+    </li>
+  `).join("");
+}
+
+function renderDialogue() {
+  const t = theme();
+  document.getElementById("dialogueIntro").innerHTML = `${t.dialogue.intro} — cliquez sur une réplique pour révéler la traduction. Activez le <b>mode interactif</b> pour jouer un rôle.`;
+  const d = t.dialogue;
+  document.getElementById("roleA").textContent = d.A.name;
+  document.getElementById("roleB").textContent = d.B.name;
+  document.getElementById("dialogue").innerHTML = d.lines.map((l, i) => {
+    const meta = l.sp === "A" ? d.A : d.B;
+    return `
+      <div class="turn passive" data-i="${i}" data-sp="${l.sp}">
+        <div class="avatar" style="background:${meta.color};">${meta.name[0]}</div>
+        <div class="content">
+          <div class="speaker">${meta.name}</div>
+          <div class="pt">${l.pt}</div>
+          <div class="fr">→ ${l.fr}</div>
+          <div class="user-transcript" style="display:none;"></div>
+        </div>
+        <div class="actions">
+          <button class="icon-btn play-btn" data-action="speak" data-text="${l.pt.replace(/"/g, "&quot;")}" aria-label="Écouter">${playIcon}</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+  resetInteractiveDialogue();
+}
+
+function renderBlanks() {
+  const t = theme();
+  const container = document.getElementById("blanksContainer");
+  container.innerHTML = t.blanks.map((b, idx) => {
+    let html = b.tpl.replace(/\[([^\]]+)\]/g, (_, ans) => {
+      return `<input type="text" data-answer="${ans.toLowerCase()}" placeholder="?">`;
+    });
+    return `<div class="fill-blank">${html}</div>`;
+  }).join("");
+  document.getElementById("blanksResult").textContent = "";
+}
+
+function renderRolePlay() {
+  const t = theme();
+  document.getElementById("rolePlayPrompt").innerHTML = `<p>${t.rolePlay}</p>`;
+}
+
+function renderQuiz() {
+  const t = theme();
+  document.getElementById("quizContainer").innerHTML = t.quiz.map((q, i) => `
+    <div class="quiz-q" data-q="${i}">
+      <div class="q-text"><span class="q-num">${i+1}</span>${q.q}</div>
+      <div class="options">
+        ${q.options.map((o, j) => `<div class="opt" data-q="${i}" data-opt="${j}">${o}</div>`).join("")}
+      </div>
+      <div class="feedback hide">💡 ${q.explain}</div>
+    </div>
+  `).join("");
+  document.getElementById("quizResult").classList.remove("show");
+  document.getElementById("quizResult").innerHTML = "";
+  document.getElementById("submitQuiz").disabled = false;
+  document.getElementById("submitQuiz").style.opacity = 1;
+  for (const k in quizAnswers) delete quizAnswers[k];
+}
+
+function renderMemo() {
+  const t = theme();
+  document.getElementById("memoGrid").innerHTML = t.memo.map((m, i) => `
+    <div class="memo-card" data-action="speak" data-text="${m.pt.replace(/_/g, "...").replace(/"/g, "&quot;")}">
+      <div class="num">${i+1}</div>
+      <div class="pt">${m.pt}</div>
+      <div class="fr">${m.fr}</div>
+    </div>
+  `).join("");
+}
+
+function renderAll() {
+  renderTabs();
+  renderThemeBadge();
+  renderLocalPickers();
+  renderObjectifs();
+  renderPhrases("grid-salutations", salutations);
+  renderVocab();
+  renderSounds();
+  renderDrills();
+  renderDialogue();
+  renderVoiceList();
+  renderRolePlay();
+  renderBlanks();
+  renderQuiz();
+  renderMemo();
+}
+
+function updateProgress() {
+  const pct = (visited.size / tabs.length) * 100;
+  document.getElementById("progressFill").style.width = pct + "%";
+  document.getElementById("progressText").textContent = `Progression : ${visited.size} / ${tabs.length} modules`;
+}
+
+function showCard(idx) {
+  document.querySelectorAll(".card").forEach(c => c.classList.remove("active"));
+  document.querySelector(`.card[data-card="${idx}"]`).classList.add("active");
+  currentTab = idx;
+  visited.add(idx);
+  renderTabs();
+  updateProgress();
+  document.getElementById("prevBtn").disabled = idx === 0;
+  document.getElementById("nextBtn").disabled = idx === tabs.length - 1;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (idx !== 4) stopInteractive();
+}
+
+function navigate(dir) {
+  const next = currentTab + dir;
+  if (next >= 0 && next < tabs.length) showCard(next);
+}
+
+function switchTheme(id) {
+  if (id === currentThemeId) return;
+  currentThemeId = id;
+  stopInteractive();
+  renderAll();
+  // On reste sur le module en cours — pas de retour aux Objectifs
+  showCard(currentTab);
+}
+
+// ====================================================================
+// MIC FEEDBACK
+// ====================================================================
+function showTranscript(row, target, result) {
+  let t = row.querySelector(".transcript");
+  if (!t) {
+    t = document.createElement("div");
+    t.className = "transcript";
+    row.appendChild(t);
+  }
+  t.classList.remove("good", "close", "bad");
+  if (result.error) {
+    t.classList.add("bad");
+    const msg = {
+      "not_supported": "Reconnaissance vocale non supportée.",
+      "no_speech": "Pas de son détecté. Réessayez en parlant plus fort.",
+      "not-allowed": "Micro non autorisé. Vérifiez les permissions du navigateur.",
+      "audio-capture": "Micro indisponible.",
+    }[result.error] || "Erreur : " + result.error;
+    t.innerHTML = `🎙 ${msg}`;
+    return;
+  }
+  const cls = scoreToClass(result.score);
+  t.classList.add(cls);
+  t.innerHTML = `🎙 Vous avez dit : <b>« ${result.heard } »</b><br>${scoreToLabel(result.score)} <span style="opacity:.6;font-size:11px;">(${Math.round(result.score * 100)}%)</span>`;
+}
+
+function startListen(btn) {
+  if (!hasSR) return;
+  const row = btn.closest(".phrase, li");
+  const target = btn.dataset.text;
+  btn.classList.add("listening");
+  btn.disabled = true;
+  // Stop any current speech
+  speechSynthesis.cancel();
+  listen(target, (result) => {
+    btn.classList.remove("listening");
+    btn.disabled = false;
+    if (row) showTranscript(row, target, result);
+    // Auto-check the box if it's a practice list and score is good
+    if (result.score >= 0.78) {
+      const chk = row && row.querySelector(".check");
+      if (chk) chk.classList.add("done");
+    }
+  });
+}
+
+// ====================================================================
+// INTERACTIVE DIALOGUE
+// ====================================================================
+let dialogueMode = "passive"; // "passive" | "interactive"
+let myRole = null; // "A" | "B"
+let dialogueIdx = 0;
+let dialogueRunning = false;
+
+function setDialogueMode(m) {
+  dialogueMode = m;
+  document.querySelectorAll(".role-btn[data-mode]").forEach(b => {
+    b.classList.toggle("active", b.dataset.mode === m);
+  });
+  document.getElementById("rolePicker").style.display = m === "interactive" ? "flex" : "none";
+  document.getElementById("dialogueRun").disabled = m === "interactive" && !myRole;
+  if (m === "passive") stopInteractive();
+}
+
+function setRole(r) {
+  myRole = r;
+  document.getElementById("roleA").classList.toggle("active", r === "A");
+  document.getElementById("roleB").classList.toggle("active", r === "B");
+  document.getElementById("dialogueRun").disabled = false;
+}
+
+function resetInteractiveDialogue() {
+  dialogueIdx = 0;
+  dialogueRunning = false;
+  document.querySelectorAll("#dialogue .turn").forEach(t => {
+    t.classList.remove("active-line", "user-line", "success", "almost", "miss");
+    const u = t.querySelector(".user-transcript");
+    if (u) { u.style.display = "none"; u.textContent = ""; }
+  });
+  document.getElementById("interactiveStatus").classList.remove("show");
+  const runBtn = document.getElementById("dialogueRun");
+  runBtn.innerHTML = "▶ Commencer";
+  runBtn.classList.remove("stop");
+}
+
+function stopInteractive() {
+  dialogueRunning = false;
+  if (recogActive) { try { recogActive.abort(); } catch(_){} recogActive = null; }
+  speechSynthesis.cancel();
+  resetInteractiveDialogue();
+}
+
+function toggleInteractive() {
+  if (dialogueMode !== "interactive") { setDialogueMode("interactive"); return; }
+  if (!myRole) { alert("Choisissez d'abord un rôle (A ou B)."); return; }
+  if (dialogueRunning) {
+    stopInteractive();
+    return;
+  }
+  startInteractive();
+}
+
+function startInteractive() {
+  dialogueRunning = true;
+  dialogueIdx = 0;
+  const runBtn = document.getElementById("dialogueRun");
+  runBtn.innerHTML = "■ Arrêter";
+  runBtn.classList.add("stop");
+  document.getElementById("interactiveStatus").classList.add("show");
+  // Set all turns to user-line if appropriate so we can style them
+  document.querySelectorAll("#dialogue .turn").forEach(t => {
+    t.classList.remove("passive", "active-line", "user-line", "success", "almost", "miss");
+    if (t.dataset.sp === myRole) t.classList.add("user-line");
+  });
+  // Reveal all translations during interactive (helps user)
+  document.querySelectorAll("#dialogue .turn").forEach(t => t.classList.add("revealed"));
+  nextInteractiveStep();
+}
+
+function nextInteractiveStep() {
+  if (!dialogueRunning) return;
+  const lines = theme().dialogue.lines;
+  if (dialogueIdx >= lines.length) {
+    document.getElementById("statusStep").textContent = "Dialogue terminé !";
+    document.getElementById("statusInstr").textContent = "🎉 Bravo ! Cliquez « ▶ Commencer » pour recommencer.";
+    document.getElementById("statusInstr").classList.remove("your-turn");
+    dialogueRunning = false;
+    const runBtn = document.getElementById("dialogueRun");
+    runBtn.innerHTML = "▶ Recommencer";
+    runBtn.classList.remove("stop");
+    return;
+  }
+  // Highlight current line
+  document.querySelectorAll("#dialogue .turn").forEach(t => t.classList.remove("active-line"));
+  const currentEl = document.querySelector(`#dialogue .turn[data-i="${dialogueIdx}"]`);
+  currentEl.classList.add("active-line");
+  currentEl.scrollIntoView({ behavior: "smooth", block: "center" });
+
+  const line = lines[dialogueIdx];
+  const status = document.getElementById("statusStep");
+  const instr = document.getElementById("statusInstr");
+  status.textContent = `Réplique ${dialogueIdx + 1} / ${lines.length}`;
+
+  if (line.sp === myRole) {
+    // User's turn — speak it
+    instr.classList.add("your-turn");
+    instr.textContent = `🎙 À vous : « ${line.pt} »`;
+    if (!hasSR) {
+      // No SR — fall back to manual click
+      instr.textContent += " — (pas de mic, cliquez ⏭ pour avancer)";
+      ensureSkipButton(currentEl);
+      return;
+    }
+    setTimeout(() => {
+      if (!dialogueRunning) return;
+      listen(line.pt, (result) => {
+        const userTranscriptEl = currentEl.querySelector(".user-transcript");
+        userTranscriptEl.style.display = "block";
+        currentEl.classList.remove("success", "almost", "miss");
+        if (result.error) {
+          userTranscriptEl.textContent = `🎙 ${result.error === "no_speech" ? "(pas de son détecté)" : "(erreur micro)"}`;
+          currentEl.classList.add("miss");
+          ensureSkipButton(currentEl, true);
+        } else {
+          userTranscriptEl.innerHTML = `🎙 Vous : <i>« ${result.heard} »</i> (${Math.round(result.score * 100)}%)`;
+          const cls = scoreToClass(result.score);
+          currentEl.classList.add(cls === "good" ? "success" : cls === "close" ? "almost" : "miss");
+          // Auto-advance only on success
+          if (cls === "good") {
+            setTimeout(() => { if (dialogueRunning) { dialogueIdx++; nextInteractiveStep(); } }, 700);
+          } else {
+            ensureSkipButton(currentEl, true);
+          }
+        }
+      });
+    }, 400);
+  } else {
+    // Partner's turn — speak it
+    instr.classList.remove("your-turn");
+    instr.textContent = `🔊 Écoutez votre partenaire...`;
+    speak(line.pt, () => {
+      if (!dialogueRunning) return;
+      setTimeout(() => { if (dialogueRunning) { dialogueIdx++; nextInteractiveStep(); } }, 500);
+    });
+  }
+}
+
+function ensureSkipButton(turnEl, withRetry) {
+  const actions = turnEl.querySelector(".actions");
+  if (!actions || actions.querySelector(".skip-btn")) return;
+  if (withRetry && hasSR) {
+    const retry = document.createElement("button");
+    retry.className = "icon-btn mic-btn";
+    retry.title = "Réessayer";
+    retry.innerHTML = micIcon;
+    retry.onclick = (e) => {
+      e.stopPropagation();
+      retry.remove();
+      const sk = actions.querySelector(".skip-btn");
+      if (sk) sk.remove();
+      nextInteractiveStep();
+    };
+    actions.appendChild(retry);
+  }
+  const skip = document.createElement("button");
+  skip.className = "icon-btn skip-btn";
+  skip.style.background = "var(--gris)";
+  skip.title = "Passer à la suite";
+  skip.innerHTML = skipIcon;
+  skip.onclick = (e) => {
+    e.stopPropagation();
+    actions.querySelectorAll(".skip-btn, .mic-btn").forEach(b => { if (b.title === "Réessayer" || b.title === "Passer à la suite") b.remove(); });
+    dialogueIdx++;
+    nextInteractiveStep();
+  };
+  actions.appendChild(skip);
+}
+
+// ====================================================================
+// QUIZ + EXERCISES
+// ====================================================================
+function checkBlanks() {
+  const inputs = document.querySelectorAll("#blanksContainer input");
+  let correct = 0;
+  inputs.forEach(inp => {
+    const ans = (inp.dataset.answer || "").toLowerCase().trim();
+    const val = normalize(inp.value);
+    const target = normalize(ans);
+    inp.classList.remove("correct", "wrong");
+    if (val === target) {
+      inp.classList.add("correct");
+      correct++;
+    } else {
+      inp.classList.add("wrong");
+      inp.title = "Bonne réponse : " + ans;
+    }
+  });
+  document.getElementById("blanksResult").textContent = `${correct} / ${inputs.length}`;
+}
+
+function markRolePlay(btn) {
+  btn.style.background = "var(--succès)";
+  btn.textContent = "✓ Bravo !";
+  btn.disabled = true;
+}
+
+function submitQuiz() {
+  const quiz = theme().quiz;
+  let score = 0;
+  quiz.forEach((q, i) => {
+    const card = document.querySelector(`.quiz-q[data-q="${i}"]`);
+    const selected = quizAnswers[i];
+    const opts = card.querySelectorAll(".opt");
+    opts.forEach((o, j) => {
+      if (j === q.correct) o.classList.add("correct-answer");
+      else if (j === selected) o.classList.add("wrong-answer");
+    });
+    if (selected !== undefined) {
+      card.classList.add("answered", selected === q.correct ? "correct" : "wrong");
+      card.querySelector(".feedback").classList.remove("hide");
+      card.querySelector(".feedback").classList.add("show");
+      if (selected === q.correct) score++;
+    } else {
+      card.classList.add("answered", "wrong");
+    }
+  });
+
+  const result = document.getElementById("quizResult");
+  let verdict, advice, emoji;
+  if (score === 5) {
+    verdict = "Excellent !"; emoji = "🏆";
+    advice = "Vous maîtrisez ce thème. Essayez un autre thème ou passez aux verbes irréguliers.";
+  } else if (score >= 3) {
+    verdict = "Bonne base"; emoji = "👍";
+    advice = "Refaites les exercices 2 et 3 demain pour consolider.";
+  } else {
+    verdict = "À consolider"; emoji = "💪";
+    advice = "Reprenez tranquillement les modules 2 et 4, puis refaites le quiz.";
+  }
+  result.innerHTML = `
+    <div style="font-size:42px;">${emoji}</div>
+    <div class="score">${score} / 5</div>
+    <div class="verdict">${verdict}</div>
+    <div class="advice">${advice}</div>
+  `;
+  result.classList.add("show");
+  document.getElementById("submitQuiz").disabled = true;
+  document.getElementById("submitQuiz").style.opacity = ".5";
+}
+
+// ====================================================================
+// EVENTS
+// ====================================================================
+document.body.addEventListener("click", (e) => {
+  // Theme switch (sélecteur contextuel dans les modules thématiques)
+  const themeBtn = e.target.closest(".local-theme-btn[data-theme]");
+  if (themeBtn) { switchTheme(themeBtn.dataset.theme); return; }
+
+  // Tab nav
+  const tab = e.target.closest(".tab[data-tab]");
+  if (tab) { showCard(+tab.dataset.tab); return; }
+
+  // Play
+  const playBtn = e.target.closest('[data-action="speak"]');
+  if (playBtn) {
+    e.stopPropagation();
+    speak(playBtn.dataset.text);
+    return;
+  }
+
+  // Listen
+  const micBtn = e.target.closest('[data-action="listen"]');
+  if (micBtn) {
+    e.stopPropagation();
+    startListen(micBtn);
+    return;
+  }
+
+  // Dialogue mode toggle
+  const modeBtn = e.target.closest(".role-btn[data-mode]");
+  if (modeBtn) { setDialogueMode(modeBtn.dataset.mode); return; }
+  if (e.target.closest("#roleA")) { setRole("A"); return; }
+  if (e.target.closest("#roleB")) { setRole("B"); return; }
+  if (e.target.closest("#dialogueRun")) { toggleInteractive(); return; }
+
+  // Dialogue turn click (passive mode = reveal translation)
+  const turn = e.target.closest("#dialogue .turn.passive");
+  if (turn) { turn.classList.toggle("revealed"); return; }
+
+  // Check toggle
+  const chk = e.target.closest('.check[data-toggle="check"]');
+  if (chk) { chk.classList.toggle("done"); return; }
+
+  // Quiz option
+  const opt = e.target.closest(".opt");
+  if (opt && !opt.closest(".answered")) {
+    const qIdx = +opt.dataset.q;
+    const oIdx = +opt.dataset.opt;
+    const card = opt.closest(".quiz-q");
+    card.querySelectorAll(".opt").forEach(o => o.classList.remove("selected"));
+    opt.classList.add("selected");
+    quizAnswers[qIdx] = oIdx;
+    return;
+  }
+});
+
+// ====================================================================
+// INIT
+// ====================================================================
+renderAll();
+showCard(0);
+</script>
+</body>
+</html>
