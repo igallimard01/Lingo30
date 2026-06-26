@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lingo30 — Português Europeu</title>
+<style>
+  :root {
+    --azul-dark: #0e3461;
+    --azul: #1a5490;
+    --azul-clair: #4a8cc7;
+    --or: #d4a017;
+    --or-clair: #f4c95d;
+    --creme: #fdf8ee;
+    --rouge: #c8102e;
+    --vert: #006847;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { height: 100%; overflow: hidden; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", sans-serif;
+    background:
+      radial-gradient(ellipse at 30% 20%, rgba(74, 140, 199, 0.4) 0%, transparent 60%),
+      radial-gradient(ellipse at 70% 80%, rgba(212, 160, 23, 0.2) 0%, transparent 50%),
+      linear-gradient(135deg, var(--azul-dark) 0%, var(--azul) 50%, var(--azul-dark) 100%);
+    color: white;
+    position: relative;
+    height: 100vh;
+  }
+
+  /* Motif azulejo en arrière-plan */
+  .tiles {
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'><g fill='none' stroke='%23ffffff' stroke-width='0.8' opacity='0.6'><path d='M50 5 L95 50 L50 95 L5 50 Z'/><path d='M50 20 L80 50 L50 80 L20 50 Z'/><circle cx='50' cy='50' r='15'/><path d='M35 50 L50 35 L65 50 L50 65 Z'/><circle cx='50' cy='50' r='3' fill='%23ffffff'/></g></svg>");
+    background-size: 100px 100px;
+    opacity: 0.08;
+    animation: tileDrift 80s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes tileDrift {
+    from { background-position: 0 0; }
+    to { background-position: 600px 600px; }
+  }
+
+  /* Mots portugais flottants */
+  .words {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .word {
+    position: absolute;
+    color: rgba(255, 255, 255, 0.13);
+    font-weight: 300;
+    font-style: italic;
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  /* Halo doré derrière le bouton */
+  .glow {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 600px;
+    height: 600px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(212, 160, 23, 0.18) 0%, transparent 60%);
+    pointer-events: none;
+    animation: breathe 6s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.7; }
+    50% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+  }
+
+  /* Contenu principal */
+  .hero {
+    position: relative;
+    z-index: 10;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+  }
+
+  .flags {
+    font-size: 28px;
+    letter-spacing: 12px;
+    margin-bottom: 18px;
+    opacity: 0;
+    animation: fadeIn 1s ease forwards 0.2s;
+  }
+
+  .logo {
+    font-size: clamp(64px, 13vw, 140px);
+    font-weight: 900;
+    letter-spacing: -4px;
+    line-height: 1;
+    margin-bottom: 18px;
+    opacity: 0;
+    animation: slideUp 1s cubic-bezier(0.22, 1, 0.36, 1) forwards 0.4s;
+  }
+  .logo .lingo {
+    background: linear-gradient(180deg, #ffffff 0%, #e8f1f9 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .logo .thirty {
+    background: linear-gradient(135deg, var(--or-clair) 0%, var(--or) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 60px rgba(212, 160, 23, 0.4);
+  }
+
+  .tagline {
+    font-size: clamp(15px, 2vw, 20px);
+    font-weight: 300;
+    opacity: 0.85;
+    margin-bottom: 50px;
+    max-width: 620px;
+    line-height: 1.5;
+    opacity: 0;
+    animation: fadeIn 1s ease forwards 0.7s;
+  }
+  .tagline em {
+    color: var(--or-clair);
+    font-style: normal;
+    font-weight: 500;
+  }
+
+  /* Bouton Commencer */
+  .start-wrapper {
+    position: relative;
+    margin-bottom: 56px;
+    opacity: 0;
+    animation: zoomIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards 1s;
+  }
+
+  .start-btn {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 230px;
+    height: 230px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.3) 0%, transparent 50%),
+      linear-gradient(135deg, var(--or) 0%, var(--or-clair) 50%, var(--or) 100%);
+    color: #1a2332;
+    text-decoration: none;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    box-shadow:
+      0 20px 60px rgba(212, 160, 23, 0.5),
+      0 8px 20px rgba(0, 0, 0, 0.2),
+      inset 0 -10px 30px rgba(139, 100, 0, 0.3),
+      inset 0 6px 20px rgba(255, 255, 255, 0.5);
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+    transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 2;
+  }
+  .start-btn .arrow {
+    font-size: 32px;
+    margin-top: 8px;
+    transition: transform 0.3s ease;
+  }
+  .start-btn:hover {
+    transform: scale(1.06);
+    box-shadow:
+      0 30px 80px rgba(212, 160, 23, 0.7),
+      0 12px 30px rgba(0, 0, 0, 0.3),
+      inset 0 -10px 30px rgba(139, 100, 0, 0.3),
+      inset 0 6px 20px rgba(255, 255, 255, 0.5);
+  }
+  .start-btn:hover .arrow {
+    transform: translateY(5px);
+  }
+  .start-btn:active {
+    transform: scale(0.98);
+  }
+
+  /* Anneau pulsant autour du bouton */
+  .start-wrapper::before,
+  .start-wrapper::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 230px;
+    height: 230px;
+    border-radius: 50%;
+    border: 2px solid var(--or-clair);
+    transform: translate(-50%, -50%);
+    animation: ripple 2.8s ease-out infinite;
+    pointer-events: none;
+  }
+  .start-wrapper::after {
+    animation-delay: 1.4s;
+  }
+  @keyframes ripple {
+    0% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
+    100% { transform: translate(-50%, -50%) scale(1.6); opacity: 0; }
+  }
+
+  /* Badges en bas */
+  .badges {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 600px;
+    opacity: 0;
+    animation: fadeIn 1s ease forwards 1.3s;
+  }
+  .badge {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 9px 16px;
+    border-radius: 22px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    transition: all 0.2s;
+  }
+  .badge:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(212, 160, 23, 0.4);
+    transform: translateY(-2px);
+  }
+
+  /* Bouton audio en bas à droite */
+  .audio-btn {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 11px 18px;
+    border-radius: 24px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .audio-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+  }
+  .audio-btn:active {
+    transform: translateY(0);
+  }
+
+  /* Crédit en bas à gauche */
+  .credit {
+    position: fixed;
+    bottom: 24px;
+    left: 24px;
+    font-size: 12px;
+    opacity: 0.5;
+    letter-spacing: 0.5px;
+    z-index: 20;
+  }
+
+  /* Animations d'entrée */
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes zoomIn {
+    from { opacity: 0; transform: scale(0.5); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  /* Mobile */
+  @media (max-width: 640px) {
+    .logo { letter-spacing: -2px; }
+    .start-btn { width: 190px; height: 190px; font-size: 22px; }
+    .start-wrapper::before, .start-wrapper::after { width: 190px; height: 190px; }
+    .glow { width: 400px; height: 400px; }
+    .tagline { margin-bottom: 36px; }
+    .start-wrapper { margin-bottom: 40px; }
+    .audio-btn { bottom: 16px; right: 16px; padding: 10px 14px; font-size: 13px; }
+    .credit { bottom: 16px; left: 16px; font-size: 11px; }
+    .badges { gap: 8px; padding: 0 10px; }
+    .badge { padding: 7px 12px; font-size: 12px; }
+  }
+
+  @media (max-height: 700px) {
+    .tagline { margin-bottom: 30px; }
+    .start-wrapper { margin-bottom: 36px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="tiles"></div>
+  <div class="words" id="words"></div>
+  <div class="glow"></div>
+
+  <main class="hero">
+    <div class="flags">🇵🇹</div>
+    <h1 class="logo">
+      <span class="lingo">Lingo</span><span class="thirty">30</span>
+    </h1>
+    <p class="tagline">
+      Le <em>portugais européen</em> à voix haute,<br>
+      5 à 10 minutes par jour.
+    </p>
+
+    <div class="start-wrapper">
+      <a href="Lecon_Portugais_Interactive.html" class="start-btn">
+        Commencer
+        <span class="arrow">↓</span>
+      </a>
+    </div>
+
+    <div class="badges">
+      <span class="badge">🇵🇹 Português Europeu</span>
+      <span class="badge">10 thèmes</span>
+      <span class="badge">8 modules</span>
+      <span class="badge">🎙 Reconnaissance vocale</span>
+      <span class="badge">Niveau A1 → A2</span>
+    </div>
+  </main>
+
+  <button class="audio-btn" id="audioBtn" aria-label="Écouter Olá">
+    <span>🔊</span> <span>Olá!</span>
+  </button>
+
+  <div class="credit">Construit pour Isabelle • <span style="color: var(--or-clair);">★</span></div>
+
+<script>
+// === Mots portugais qui flottent en arrière-plan ===
+const phrases = [
+  'Olá', 'Bom dia', 'Boa tarde', 'Obrigada', 'Por favor',
+  'Saúde', 'Lisboa', 'Adeus', 'Família', 'Que giro',
+  'Sim', 'Bacalhau', 'Praia', 'Sol', 'Amor',
+  'Café', 'Pastel de nata', 'Saudade', 'Beijinhos',
+  'Tudo bem', 'Até logo', 'Que fixe', 'Amigo'
+];
+
+const wordsContainer = document.getElementById('words');
+
+function spawnWord() {
+  const word = document.createElement('div');
+  word.className = 'word';
+  word.textContent = phrases[Math.floor(Math.random() * phrases.length)];
+
+  const fontSize = 16 + Math.random() * 26;
+  const startX = Math.random() * window.innerWidth;
+  const drift = (Math.random() - 0.5) * 150;
+  const duration = 14 + Math.random() * 18;
+
+  word.style.fontSize = fontSize + 'px';
+  word.style.left = startX + 'px';
+  word.style.top = (window.innerHeight + 30) + 'px';
+  word.style.opacity = '0';
+  word.style.transition = 'opacity 1.5s ease';
+
+  wordsContainer.appendChild(word);
+
+  // Animation de translation custom
+  const startTime = performance.now();
+  const totalDistance = window.innerHeight + 100;
+
+  function animate(now) {
+    const elapsed = (now - startTime) / 1000;
+    const progress = elapsed / duration;
+    if (progress >= 1) {
+      word.remove();
+      return;
+    }
+    const y = -progress * totalDistance;
+    const x = drift * progress;
+    word.style.transform = `translate(${x}px, ${y}px)`;
+    word.style.opacity = progress < 0.15 ? progress / 0.15 : (progress > 0.85 ? (1 - progress) / 0.15 : 1);
+    requestAnimationFrame(animate);
+  }
+  requestAnimationFrame(animate);
+}
+
+// Lancer une vague initiale, puis en continu
+for (let i = 0; i < 6; i++) {
+  setTimeout(spawnWord, i * 800);
+}
+setInterval(spawnWord, 2400);
+
+// === Bouton audio "Olá" ===
+let ptVoice = null;
+function loadVoices() {
+  const voices = speechSynthesis.getVoices();
+  ptVoice = voices.find(v => v.lang === 'pt-PT')
+         || voices.find(v => v.lang.startsWith('pt-PT'))
+         || voices.find(v => v.lang.startsWith('pt'))
+         || null;
+}
+if ('speechSynthesis' in window) {
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+document.getElementById('audioBtn').addEventListener('click', () => {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const greetings = [
+    'Olá! Bem-vinda ao Lingo30.',
+    'Olá Marie! Vamos aprender português?',
+    'Olá! Tudo bem? Vamos começar.',
+    'Bom dia! Pronta para falar português?'
+  ];
+  const text = greetings[Math.floor(Math.random() * greetings.length)];
+  const u = new SpeechSynthesisUtterance(text);
+  if (ptVoice) u.voice = ptVoice;
+  u.lang = 'pt-PT';
+  u.rate = 0.95;
+  u.pitch = 1.05;
+  speechSynthesis.speak(u);
+});
+
+// === Petite touche tactile : confettis dorés au clic sur Commencer ===
+document.querySelector('.start-btn').addEventListener('click', function(e) {
+  // Ne pas bloquer la navigation, juste un effet visuel rapide
+  const rect = this.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+
+  for (let i = 0; i < 12; i++) {
+    const dot = document.createElement('div');
+    dot.style.cssText = `
+      position: fixed;
+      left: ${cx}px;
+      top: ${cy}px;
+      width: 8px;
+      height: 8px;
+      background: linear-gradient(135deg, #f4c95d, #d4a017);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 100;
+      box-shadow: 0 0 8px rgba(212, 160, 23, 0.6);
+    `;
+    document.body.appendChild(dot);
+    const angle = (i / 12) * Math.PI * 2;
+    const distance = 120 + Math.random() * 60;
+    const dx = Math.cos(angle) * distance;
+    const dy = Math.sin(angle) * distance;
+    dot.animate(
+      [
+        { transform: 'translate(0,0) scale(1)', opacity: 1 },
+        { transform: `translate(${dx}px, ${dy}px) scale(0.3)`, opacity: 0 }
+      ],
+      { duration: 700, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' }
+    ).onfinish = () => dot.remove();
+  }
+});
+</script>
+</body>
+</html>
